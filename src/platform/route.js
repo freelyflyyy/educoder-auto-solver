@@ -1,13 +1,21 @@
+import { extractBasePath } from '../core/site.js';
+
 /**
- * URL route parser for extracting course, homework, and challenge identifiers.
+ * URL route parser for extracting deployment prefix, course, homework, and challenge identifiers.
  */
 export const Route = {
+  /** Returns the normalized pathname without a trailing slash. */
   path() { return location.pathname.replace(/\/$/, ''); },
+  /** Extracts any reverse-proxy deployment sub-path prefix preceding Educoder routes. */
+  basePath(pathname = location.pathname) { return extractBasePath(pathname); },
+  /** Extracts the classroom/course identifier from root or sub-path deployments. */
   courseId() {
-    const hit = location.pathname.match(/^\/classrooms\/([^/]+)/);
+    const hit = location.pathname.match(/(?:^|\/)classrooms\/([^/]+)/);
     return hit ? hit[1] : '';
   },
-  isTask(path = this.path()) { return /^\/tasks\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path); },
+  /** Returns `true` when the path points to an Educoder challenge stage page. */
+  isTask(path = this.path()) { return /(?:^|\/)tasks\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path); },
+  /** Extracts the homework identifier from the current route path or query parameters. */
   homeworkId() {
     const hit = location.pathname.match(/\/shixun_homework\/(\d+)/);
     if (hit) return Number(hit[1]);
@@ -18,11 +26,14 @@ export const Route = {
     const queryId = Number(new URLSearchParams(location.search || '').get('homework_common_id'));
     return Number.isFinite(queryId) && queryId > 0 ? queryId : 0;
   },
+  /** Parses `gameId`, `homeworkId`, and `courseId` from a challenge URL at any base path. */
   keyOf(url = location.href) {
     const parsed = new URL(url);
     const parts = parsed.pathname.split('/').filter(Boolean);
-    if (parts[0] !== 'tasks' || parts.length < 3) throw new Error('不是关卡地址');
-    const homeworkId = parsed.searchParams.get('homework_common_id') || (parts.length >= 4 ? parts[2] : '');
-    return { gameId: parts[3] || parts[parts.length - 1], homeworkId, courseId: parts[1] };
+    const taskIdx = parts.indexOf('tasks');
+    if (taskIdx < 0 || parts.length - taskIdx < 3) throw new Error('不是关卡地址');
+    const tail = parts.slice(taskIdx);
+    const homeworkId = parsed.searchParams.get('homework_common_id') || (tail.length >= 4 ? tail[2] : '');
+    return { gameId: tail[3] || tail[tail.length - 1], homeworkId, courseId: tail[1] };
   },
 };

@@ -445,6 +445,39 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   assert.equal(badDestroyCalls, 0);
   await linuxEnvStrategy.teardown({ session: { ssh: badSsh }, state: badState, log: () => {} });
   assert.equal(badDestroyCalls, 1, 'teardown must destroy container when probe fails after open');
+
+  // 5. VNC-only container response skips cleanly and caches skipReason for remaining stages in the job
+  let vncOpenCalls = 0;
+  const vncState = {};
+  const vncSsh = {
+    isOpen: () => false,
+    async open() {
+      vncOpenCalls += 1;
+      const err = new Error('容器启动失败：容器仅开放 VNC，未提供 SSH 端口或登录凭据');
+      err.code = 'VNC_ONLY';
+      throw err;
+    },
+    async destroy() { return false; },
+  };
+  const { ctx: vncCtx1, logs: vncLogs1 } = makeCtx({
+    detail: { challenge: { id: 30 }, test_sets: [{ output: 'x' }] },
+    model: makeModel({ title: 'VNC 第 1 关', shixunId: 'ms-vnc', gameDbId: 30, linuxEnv: true }),
+  });
+  await linuxEnvStrategy.setup(vncCtx1, { state: vncState, deps: mockDeps });
+  const vncRes1 = await linuxEnvStrategy.solve(vncCtx1, { session: { ssh: vncSsh }, state: vncState, deps: mockDeps });
+  assert.equal(vncRes1.status, 'skipped');
+  assert.match(vncRes1.reason, /仅开放 VNC/);
+  assert.ok(vncLogs1.some(([m, l]) => m.includes('仅开放 VNC') && l === MSG_LEVEL.WARN));
+  assert.equal(vncOpenCalls, 1);
+
+  const { ctx: vncCtx2 } = makeCtx({
+    detail: { challenge: { id: 31 }, test_sets: [{ output: 'y' }] },
+    model: makeModel({ title: 'VNC 第 2 关', shixunId: 'ms-vnc', gameDbId: 31, linuxEnv: true }),
+  });
+  const vncRes2 = await linuxEnvStrategy.solve(vncCtx2, { session: { ssh: vncSsh }, state: vncState, deps: mockDeps });
+  assert.equal(vncRes2.status, 'skipped');
+  assert.match(vncRes2.reason, /仅开放 VNC/);
+  assert.equal(vncOpenCalls, 1, 'subsequent stages in the same job must reuse skipReason without calling open');
 });
 
 test('choiceStrategy and codeStrategy execute cleanly through strategy interface', async () => {

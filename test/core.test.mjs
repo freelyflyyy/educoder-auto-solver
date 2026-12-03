@@ -15,6 +15,13 @@ import {
   splitPaths,
 } from '../src/core/utils.js';
 import { Session } from '../src/core/session.js';
+import {
+  extractBasePath,
+  isEducoderPage,
+  matchApiBase,
+  resetApiBaseCache,
+  resolveApiBase,
+} from '../src/core/site.js';
 import { gmRequest, Http } from '../src/core/transport.js';
 
 function withGlobals(overrides, fn) {
@@ -134,6 +141,98 @@ test('Session parses auth cookies in single pass preserving first match and equa
     });
     assert.equal(Session.zzud(), 'tenant-9');
   });
+
+  await withGlobals({
+    document: {
+      cookie: '_trustie_session=trustie-tok; autologin_trustie=auto-2',
+    },
+    location: { search: '' },
+    sessionStorage: { getItem: () => null },
+    localStorage: { getItem: () => null },
+  }, () => {
+    assert.deepEqual(Session.authSnapshot(), {
+      session: 'trustie-tok',
+      cookie: 'autologin_trustie=auto-2; _trustie_session=trustie-tok',
+    });
+  });
+});
+
+test('site helpers dynamically resolve API bases and detect public/intranet Educoder sites via strong fingerprints', async () => {
+  assert.equal(extractBasePath('/classrooms/c1/shixun_homework/456'), '');
+  assert.equal(extractBasePath('/touge/classrooms/c1/shixun_homework/456'), '/touge');
+  assert.equal(extractBasePath('/edu/sub/tasks/c1/456/g7'), '/edu/sub');
+
+  assert.equal(matchApiBase('https://cdn.example.com/api/track.json'), '');
+  assert.equal(matchApiBase('https://example.com/api/common/info'), '');
+  assert.equal(matchApiBase('https://example.com/api/tasks/123'), '');
+  assert.equal(matchApiBase('https://data.educoder.net/api/users/get_user_info.json?t=1'), 'https://data.educoder.net/api');
+  assert.equal(matchApiBase('https://data.educoder.net/api/courses/c1/homework_commons.json?page=1'), 'https://data.educoder.net/api');
+  assert.equal(matchApiBase('http://10.20.30.40:8081/touge/api/tasks/abc/rep_content.json'), 'http://10.20.30.40:8081/touge/api');
+
+  // Strong fingerprint 1: Educoder route structure (with intranet sub-path)
+  resetApiBaseCache();
+  await withGlobals({
+    location: { origin: 'http://10.20.30.40:8080', pathname: '/touge/classrooms/c1/shixun_homework', search: '' },
+    document: { cookie: '', title: '内网实训平台' },
+    performance: { getEntriesByType: () => [{ name: 'http://10.20.30.40:8080/api/other.json' }] },
+  }, () => {
+    assert.equal(resolveApiBase(), 'http://10.20.30.40:8080/touge/api');
+    assert.equal(isEducoderPage(), true);
+  });
+
+  resetApiBaseCache();
+  await withGlobals({
+    location: { origin: 'http://10.20.30.40:8080', pathname: '/touge/tasks/c1/456/g7', search: '' },
+    document: { cookie: '', title: 'Portal' },
+    performance: { getEntriesByType: () => [] },
+  }, () => {
+    assert.equal(resolveApiBase(), 'http://10.20.30.40:8080/touge/api');
+    assert.equal(isEducoderPage(), true);
+  });
+
+  // Strong fingerprint 2: Split-origin Educoder .json API traffic in performance entries
+  resetApiBaseCache();
+  await withGlobals({
+    location: { origin: 'https://www.educoder.net', pathname: '/classrooms/c1', search: '' },
+    document: { cookie: '', title: 'Web Page' },
+    performance: {
+      getEntriesByType: () => [
+        { name: 'https://analytics.example.com/api/report.json' },
+        { name: 'https://data.educoder.net/api/users/get_user_info.json' },
+      ],
+    },
+  }, () => {
+    assert.equal(resolveApiBase(), 'https://data.educoder.net/api');
+    assert.equal(isEducoderPage(), true);
+  });
+
+  // Strong fingerprint 3: Educoder / Trustie auth cookie even on generic home route
+  resetApiBaseCache();
+  await withGlobals({
+    location: { origin: 'http://172.16.1.50', pathname: '/', search: '' },
+    document: { cookie: '_trustie_session=abc', title: 'Login' },
+    performance: { getEntriesByType: () => [] },
+  }, () => {
+    assert.equal(isEducoderPage(), true);
+  });
+
+  // Weak hints (title mentioning 头歌/educoder, ?zzud=, generic /api/common or /api/tasks/123, bare /classrooms/c1) must NOT match
+  resetApiBaseCache();
+  await withGlobals({
+    location: { origin: 'https://github.com', pathname: '/classrooms/c1', search: '?zzud=1' },
+    document: { cookie: 'sid=123', title: '头歌自动答题助手 - Educoder' },
+    performance: {
+      getEntriesByType: () => [
+        { name: 'https://github.com/api/common/meta.json' },
+        { name: 'https://github.com/api/tasks/123' },
+      ],
+    },
+    sessionStorage: { getItem: () => '1' },
+    localStorage: { getItem: () => '1' },
+  }, () => {
+    assert.equal(isEducoderPage(), false);
+  });
+  resetApiBaseCache();
 });
 
 test('gmRequest aborts underlying request on timeout and AbortSignal', async () => {

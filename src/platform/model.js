@@ -1,3 +1,4 @@
+import { resolveApiBase } from '../core/site.js';
 import { norm, normalizeMatchRule, splitPaths } from '../core/utils.js';
 
 /**
@@ -18,7 +19,7 @@ export const Model = {
         continue;
       }
       if (!type.startsWith('image/')) continue;
-      found.add(`${location.origin}/api/attachments/${hit[1]}?type=${type}`);
+      found.add(`${resolveApiBase()}/attachments/${hit[1]}?type=${type}`);
     }
     return [...found];
   },

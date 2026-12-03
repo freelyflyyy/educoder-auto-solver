@@ -209,8 +209,10 @@ test('Built educoder-auto-solver.user.js matches buildUserscript() output and me
 
   const meta = readFileSync(path.join(ROOT_DIR, 'src/metadata.txt'), 'utf8');
   assert.ok(disk.startsWith(meta), 'metadata header must match src/metadata.txt verbatim');
-  assert.ok(disk.includes('// @version      1.2.0'));
+  assert.ok(disk.includes('// @version      1.2.1'));
   assert.ok(disk.includes('// @grant        GM_xmlhttpRequest'));
+  assert.ok(disk.includes('// @match        https://*/*'));
+  assert.ok(!disk.includes('https://data.educoder.net/api'));
   assert.ok(!disk.includes('node:fs'));
   assert.ok(!disk.includes('readFileSync'));
 
@@ -225,22 +227,26 @@ test('Built educoder-auto-solver.user.js matches buildUserscript() output and me
   }
 });
 
-test('Bundled userscript boots cleanly inside a mock browser VM context', async () => {
+test('Bundled userscript boots cleanly on intranet Educoder hosts and stays dormant on unrelated sites', async () => {
   const disk = readFileSync(path.join(ROOT_DIR, 'educoder-auto-solver.user.js'), 'utf8');
   const env = createMockDomEnv();
+  env.doc.cookie = '_educoder_session=intranet-sess';
+  const requestedUrls = [];
 
   const context = {
     document: env.doc,
     window: env.win,
     location: {
-      origin: 'https://www.educoder.net',
+      origin: 'http://10.10.20.30:8080',
       pathname: '/classrooms/c1',
       search: '',
-      href: 'https://www.educoder.net/classrooms/c1',
+      href: 'http://10.10.20.30:8080/classrooms/c1',
     },
+    performance: { getEntriesByType: () => [] },
     localStorage: env.storage,
     sessionStorage: env.storage,
     GM_xmlhttpRequest: opts => {
+      requestedUrls.push(opts.url);
       queueMicrotask(() => {
         if (opts.url.includes('/courses.json')) {
           opts.onload({ status: 200, response: { status: 0, courses: [{ identifier: 'c1', name: '数据结构' }] } });
@@ -283,10 +289,11 @@ test('Bundled userscript boots cleanly inside a mock browser VM context', async 
     assert.equal(host.shadowRoot.getElementById('status').textContent, '准备就绪');
     assert.equal(host.shadowRoot.getElementById('pillCount').textContent, '0/0');
 
-    // Open panel via pill -> triggers scan -> updates course & logs
+    // Open panel via pill -> triggers scan -> updates course & logs using dynamic intranet API base
     host.shadowRoot.getElementById('pill').click();
     assert.equal(host.shadowRoot.getElementById('panel').hidden, false);
     await new Promise(r => setTimeout(r, 40));
+    assert.ok(requestedUrls.some(u => u.startsWith('http://10.10.20.30:8080/api/courses.json')));
     assert.equal(host.shadowRoot.getElementById('course').textContent, '数据结构');
     assert.ok(host.shadowRoot.getElementById('logs').children.length >= 1);
 
@@ -302,5 +309,47 @@ test('Bundled userscript boots cleanly inside a mock browser VM context', async 
     assert.equal(host.shadowRoot.getElementById('status').textContent, '已完成');
   } finally {
     env.cleanup();
+  }
+
+  // Non-Educoder websites (even with "头歌"/"educoder" in title & generic /api/common traffic) must stay completely dormant
+  const otherEnv = createMockDomEnv();
+  otherEnv.doc.title = '头歌自动答题助手 - GitHub';
+  const otherContext = {
+    document: otherEnv.doc,
+    window: otherEnv.win,
+    location: {
+      origin: 'https://github.com',
+      pathname: '/freelyflyyy/educoder-auto-solver',
+      search: '',
+      href: 'https://github.com/freelyflyyy/educoder-auto-solver',
+    },
+    performance: {
+      getEntriesByType: () => [
+        { name: 'https://github.com/api/common/info' },
+        { name: 'https://github.com/api/tasks/123' },
+      ],
+    },
+    localStorage: otherEnv.storage,
+    sessionStorage: otherEnv.storage,
+    GM_xmlhttpRequest: () => { throw new Error('must not call GM_xmlhttpRequest on unrelated sites'); },
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
+    URL,
+    URLSearchParams,
+    TextDecoder,
+    Uint8Array,
+    DataView,
+    AbortController,
+    btoa: str => Buffer.from(str, 'binary').toString('base64'),
+    atob: str => Buffer.from(str, 'base64').toString('binary'),
+    console,
+  };
+  try {
+    vm.runInNewContext(disk, otherContext, { filename: 'educoder-auto-solver.user.js' });
+    assert.equal(otherEnv.doc.querySelector('tg-answer-assistant'), null);
+  } finally {
+    otherEnv.cleanup();
   }
 });

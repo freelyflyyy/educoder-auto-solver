@@ -8,7 +8,7 @@
 
 [English](README_EN.md) | [简体中文](README.md)
 
-[![Version](https://img.shields.io/badge/Version-1.2.0-blue.svg)]()
+[![Version](https://img.shields.io/badge/Version-1.2.1-blue.svg)]()
 [![ScriptCat](https://img.shields.io/badge/ScriptCat-一键安装-orange.svg)](https://scriptcat.org/zh-CN/script-show-page/9163)
 [![Platform](https://img.shields.io/badge/Platform-ScriptCat%20%7C%20Tampermonkey-green.svg)](https://docs.scriptcat.org/)
 [![Target](https://img.shields.io/badge/Target-Educoder-blue.svg)](https://www.educoder.net)
@@ -25,8 +25,8 @@
 
 ## 核心特性
 
-* **纯接口协议驱动（Zero DOM Jumps）**  
-  彻底摒弃模拟浏览器点击、频繁重载页面和等待前端渲染的脆弱实现。底层完整实现平台专用 MD5 请求签名体系与会话管理，直接与 Educoder 后端 API 握手，全程无感、不跳页、不中断。
+* **纯接口协议驱动（Zero DOM Jumps · 公网/内网通用）**  
+  彻底摒弃模拟浏览器点击、频繁重载页面和等待前端渲染的脆弱实现。底层完整实现平台专用 MD5 请求签名体系与会话管理，动态探测站点路径与后端 API 基地址，同时兼容公网头歌与任意校园内网/私有部署实例（非头歌网页自动静默），全程无感、不跳页、不中断。
 * **选择题精准透传（Instant Choice Probe）**  
   深入解析平台接口验证与评分逻辑，借助接口层探针机制精准提取题目标准答案。单选、多选全量覆盖，且当探针占位答案恰好命中时自动省去二次请求，实现 100% 满分秒答。
 * **判分依据优先的四级解题引擎（Grading-First 4-Tier Strategy）**  

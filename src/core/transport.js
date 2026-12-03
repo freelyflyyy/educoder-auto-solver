@@ -1,7 +1,8 @@
-import { API, ERROR_TEXT, TIMING } from './constants.js';
+import { ERROR_TEXT, TIMING } from './constants.js';
 import { abortError, isAbortError, sleep } from './utils.js';
 import { Crypto } from './crypto.js';
 import { Session } from './session.js';
+import { resolveApiBase } from './site.js';
 
 /**
  * Unified `GM_xmlhttpRequest` transport wrapper with single-settlement guards,
@@ -132,7 +133,7 @@ export const Http = {
     const LIMIT = TIMING.httpTimeout;
     const res = await gmRequest({
       method,
-      url: API + path,
+      url: resolveApiBase() + path,
       headers,
       data,
       timeout: LIMIT,

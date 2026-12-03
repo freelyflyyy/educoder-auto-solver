@@ -45,6 +45,24 @@ test('Route extracts courseId, homeworkId, and keyOf', async () => {
     assert.throws(() => Route.keyOf('https://www.educoder.net/classrooms/c123'), /不是关卡地址/);
   });
 
+  // Sub-path intranet deployment route parsing (e.g. http://10.20.30.40:8080/touge/...)
+  await withBrowserMocks({
+    location: {
+      origin: 'http://10.20.30.40:8080',
+      pathname: '/touge/classrooms/c123/shixun_homework/456/',
+      href: 'http://10.20.30.40:8080/touge/classrooms/c123/shixun_homework/456/',
+    },
+  }, () => {
+    assert.equal(Route.basePath(), '/touge');
+    assert.equal(Route.courseId(), 'c123');
+    assert.equal(Route.homeworkId(), 456);
+    assert.equal(Route.isTask('/touge/tasks/c123/456/g789'), true);
+    assert.deepEqual(
+      Route.keyOf('http://10.20.30.40:8080/touge/tasks/c123/456/g789'),
+      { gameId: 'g789', homeworkId: '456', courseId: 'c123' },
+    );
+  });
+
   // Task URL scopes homeworkId and Scanner.homeworkList identically to its parent shixun_homework detail page
   const sampleWorks = [
     { homework_id: 4074857, name: '目标实训', shixun_identifier: 's1', challenge_count: 1, finished_challenge_count: 0 },
@@ -425,11 +443,12 @@ test('Solver handles choice probe shortcut, Unity/linuxEnv skips, Tier 2 skippin
   });
 });
 
-test('Api.startEnv and Api.exitDeletePod build canonical payloads and respect AbortSignal', async () => {
+test('Api.startEnv and Api.exitDeletePod build dynamic origin URLs, canonical payloads, and respect AbortSignal', async () => {
   const saved = new Map();
   const overrides = {
     document: { cookie: '_educoder_session=sess1' },
-    location: { origin: 'https://www.educoder.net', search: '?zzud=u1' },
+    location: { origin: 'http://192.168.10.88:8080', pathname: '/classrooms/c1', search: '?zzud=u1' },
+    performance: { getEntriesByType: () => [] },
     sessionStorage: { getItem: () => null },
     localStorage: { getItem: () => null },
     GM_xmlhttpRequest: null,
@@ -463,6 +482,7 @@ test('Api.startEnv and Api.exitDeletePod build canonical payloads and respect Ab
     assert.equal(resp.data.ssh_address, '1.2.3.4');
     assert.equal(requested.method, 'GET');
     const parsed = new URL(requested.url);
+    assert.equal(parsed.origin, 'http://192.168.10.88:8080');
     assert.equal(parsed.pathname, '/api/myshixuns/shixun-abc/start.json');
     assert.equal(parsed.searchParams.get('shixun_environment_id'), '88');
     assert.equal(parsed.searchParams.get('game_id'), '999');

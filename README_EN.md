@@ -8,7 +8,7 @@
 
 [English](README_EN.md) | [简体中文](README.md)
 
-[![Version](https://img.shields.io/badge/Version-1.2.0-blue.svg)]()
+[![Version](https://img.shields.io/badge/Version-1.2.1-blue.svg)]()
 [![ScriptCat](https://img.shields.io/badge/ScriptCat-Install-orange.svg)](https://scriptcat.org/zh-CN/script-show-page/9163)
 [![Platform](https://img.shields.io/badge/Platform-ScriptCat%20%7C%20Tampermonkey-green.svg)](https://docs.scriptcat.org/)
 [![Target](https://img.shields.io/badge/Target-Educoder-blue.svg)](https://www.educoder.net)
@@ -25,8 +25,8 @@ If you are frustrated with Educoder's sluggish page transitions and endless manu
 
 ## Highlights
 
-* **Pure API Protocol Architecture (Zero DOM Jumps)**  
-  Completely eliminates flaky DOM manipulation, simulated clicking, and frequent page reloads. With a native MD5 request signature generator and complete session management, the script communicates directly with Educoder's backend REST APIs without ever leaving or reloading the page.
+* **Pure API Protocol Architecture (Zero DOM Jumps · Public & Intranet Ready)**  
+  Completely eliminates flaky DOM manipulation, simulated clicking, and frequent page reloads. With a native MD5 request signature generator, session management, and dynamic site/API discovery, the script works seamlessly on both public Educoder and arbitrary campus intranet deployments (staying completely dormant on unrelated websites) without ever leaving or reloading the page.
 * **Instant Choice Probe**  
   Bypasses traditional question bank matching entirely. By exploiting protocol-level validation probes, the script dynamically extracts standard answers directly from the server response with 100% precision for both single and multiple-choice questions — and skips the second submission altogether when the probe placeholder already matches.
 * **Grading-First 4-Tier Solving Strategy**  
