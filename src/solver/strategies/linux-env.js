@@ -188,7 +188,18 @@ export const linuxEnvStrategy = {
     let detail = ctx.detail;
     let expected = await readExpected(detail, ctx, deps);
 
-    const { pod, reused } = await ensureContainer(session, ctx, state);
+    let pod;
+    let reused = false;
+    try {
+      ({ pod, reused } = await ensureContainer(session, ctx, state));
+    } catch (error) {
+      if (error.code === 'VNC_ONLY') {
+        state.skipReason = 'Linux 环境仅开放 VNC（平台未下发 SSH 端口与凭据）';
+        log('　容器仅开放 VNC（无 SSH 端口与凭据），已回收实例并跳过该实训', MSG_LEVEL.WARN);
+        return { status: 'skipped', title: model.title, reason: state.skipReason };
+      }
+      throw error;
+    }
     const podLabel = pod?.host ? `${pod.host}:${pod.port}` : '已连接';
 
     // Educoder only populates test_sets for some Linux labs after the stage has been graded once

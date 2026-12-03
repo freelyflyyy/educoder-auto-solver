@@ -1,28 +1,200 @@
 // ==UserScript==
 // @name         头歌自动答题助手
 // @namespace    edu-helper.local
-// @version      1.2.0
+// @version      1.2.1
 // @author       如风
 // @description  头歌实训纯接口自动化：扫描 → 队列 → 逐关答题，全程不跳页
 // @icon         data:image/png;base64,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
-// @match        https://www.educoder.net/*
-// @match        https://educoder.net/*
+// @match        http://*/*
+// @match        https://*/*
 // @run-at       document-idle
 // @noframes
 // @grant        GM_xmlhttpRequest
-// @connect      data.educoder.net
 // @connect      *
-// 说明：@connect * 允许用户填写任意 OpenAI 兼容端点，不绑定具体服务商
+// 说明：@match 与 @connect 均不限定固定域名，以同时兼容公网头歌、校园内网部署与任意 OpenAI 兼容端点；脚本仅在检测到头歌特征后才初始化 UI
 // ==/UserScript==
 
 (() => {
   'use strict';
   if (document.querySelector('tg-answer-assistant')) return;
 
+  // --- src/core/site.js ---
+  const mod_core_site = (() => {
+    const EDU_SECTION_RE = /^(.*?)\/(?:classrooms|tasks|shixuns|myshixuns)(?:\/|$)/;
+    const EDU_API_ENTRY_RE = /^(https?:\/\/[^?#]+?\/api)\/(?:myshixuns\/[^?#]*\.json|shixuns\/[^?#]*\.json|courses\/[^/?#]+\/homework_commons\.json|tasks\/[^/?#]+(?:\/(?:choose_build|rep_content|get_answer_info|check_test_sets|game_build))?\.json|users\/get_user_info\.json)(?:$|\?)/i;
+    const EDU_PATH_HINT_RE = /(?:^|\/)(?:classrooms\/[^/]+\/shixun_homework(?:\/|$)|myshixuns\/[A-Za-z0-9_-]+(?:\/|$)|tasks\/[A-Za-z0-9_-]+\/\d+\/[A-Za-z0-9_-]+(?:\/|$))/;
+    const EDU_COOKIE_RE = /(?:^|;\s*)(?:_educoder_session|autologin_trustie|_trustie_session)=/;
+
+    const cachedApiByOrigin = new Map();
+    let apiObserver = null;
+
+    function currentOrigin() {
+      const origin = typeof location !== 'undefined' ? String(location.origin || '') : '';
+      return origin && origin !== 'null' ? origin.replace(/\/+$/, '') : '';
+    }
+
+    function currentPathname() {
+      return typeof location !== 'undefined' ? String(location.pathname || '/') : '/';
+    }
+
+    function sniffPerformanceApiBase() {
+      if (typeof performance === 'undefined' || typeof performance.getEntriesByType !== 'function') return '';
+      const entries = performance.getEntriesByType('resource') || [];
+      for (let i = entries.length - 1; i >= 0; i -= 1) {
+        const base = matchApiBase(entries[i]?.name);
+        if (base) return base;
+      }
+      return '';
+    }
+
+    /**
+     * Extracts the deployment sub-path prefix preceding Educoder's route sections
+     * (e.g., `/touge/classrooms/c1` -> `/touge`, root deployment -> `''`).
+     */
+    function extractBasePath(pathname = currentPathname()) {
+      const clean = String(pathname || '/').replace(/\/+$/, '') || '/';
+      const match = EDU_SECTION_RE.exec(clean);
+      if (!match) return '';
+      return match[1].replace(/\/+$/, '');
+    }
+
+    /**
+     * Extracts the normalized `.../api` base URL from a known Educoder API request URL,
+     * returning an empty string for unrelated third-party URLs.
+     */
+    function matchApiBase(url) {
+      const hit = EDU_API_ENTRY_RE.exec(String(url || '').trim());
+      return hit ? hit[1].replace(/\/+$/, '') : '';
+    }
+
+    /**
+     * Resolves the Educoder backend API base URL for the current origin without hardcoding domains.
+     *
+     * Resolution order:
+     * 1. Cached base URL sniffed from live Educoder API network entries for the current `origin`
+     * 2. Reverse scan of `performance.getEntriesByType('resource')` (handles split backend domains/ports)
+     * 3. Dynamic same-origin fallback `${location.origin}${extractBasePath()}/api`
+     */
+    function resolveApiBase() {
+      const origin = currentOrigin();
+      if (origin && cachedApiByOrigin.has(origin)) {
+        return cachedApiByOrigin.get(origin);
+      }
+
+      const sniffed = sniffPerformanceApiBase();
+      if (sniffed) {
+        if (origin) cachedApiByOrigin.set(origin, sniffed);
+        return sniffed;
+      }
+
+      const basePath = extractBasePath();
+      return origin ? `${origin}${basePath}/api` : `${basePath}/api`;
+    }
+
+    /** Starts a lightweight `PerformanceObserver` to capture split backend API origins dynamically. */
+    function observeApiBase() {
+      if (apiObserver || typeof PerformanceObserver !== 'function') return;
+      try {
+        const observer = new PerformanceObserver(list => {
+          const origin = currentOrigin();
+          if (!origin || cachedApiByOrigin.has(origin)) return;
+          for (const entry of list.getEntries()) {
+            const base = matchApiBase(entry?.name);
+            if (base) {
+              cachedApiByOrigin.set(origin, base);
+              break;
+            }
+          }
+        });
+        observer.observe({ entryTypes: ['resource'] });
+        apiObserver = observer;
+      } catch { /* Ignore environments where resource PerformanceObserver is unavailable */ }
+    }
+
+    /** Clears cached API base URLs and disconnects active observers (primarily for tests). */
+    function resetApiBaseCache() {
+      cachedApiByOrigin.clear();
+      if (apiObserver) {
+        try { apiObserver.disconnect(); } catch { /* Ignore */ }
+        apiObserver = null;
+      }
+    }
+
+    /**
+     * Determines whether the active page belongs to an Educoder / Trustie deployment (public or intranet)
+     * using only strong platform fingerprints:
+     * 1. Educoder / Trustie authentication cookies (`_educoder_session`, `_trustie_session`, `autologin_trustie`)
+     * 2. Educoder-specific `.json` REST API requests in `performance` entries
+     * 3. Educoder-specific nested challenge/homework route structures
+     *
+     * Weak signals such as page titles, generic `/api/*` paths, or query/storage keys alone are ignored
+     * to prevent false activations on GitHub, ScriptCat, search pages, or unrelated web apps.
+     */
+    function isEducoderPage() {
+      const cookie = typeof document !== 'undefined' ? String(document.cookie || '') : '';
+      if (EDU_COOKIE_RE.test(cookie)) return true;
+
+      if (EDU_PATH_HINT_RE.test(currentPathname())) return true;
+
+      return Boolean(sniffPerformanceApiBase());
+    }
+
+    /**
+     * Passively watches SPA navigations and resource loads on non-matched pages so intranet
+     * deployments with generic login titles wake up once Educoder routes or API calls appear.
+     */
+    function watchEducoderSite(onDetected) {
+      if (typeof onDetected !== 'function') return () => {};
+      let fired = false;
+      let observer = null;
+
+      const cleanup = () => {
+        if (typeof window !== 'undefined') window.removeEventListener('popstate', check);
+        if (observer) {
+          try { observer.disconnect(); } catch { /* Ignore */ }
+          observer = null;
+        }
+      };
+
+      const trigger = () => {
+        if (fired) return;
+        fired = true;
+        cleanup();
+        onDetected();
+      };
+
+      function check() {
+        if (isEducoderPage()) trigger();
+      }
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener('popstate', check);
+      }
+      if (typeof PerformanceObserver === 'function') {
+        try {
+          observer = new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              const base = matchApiBase(entry?.name);
+              if (base) {
+                const origin = currentOrigin();
+                if (origin) cachedApiByOrigin.set(origin, base);
+                trigger();
+                break;
+              }
+            }
+          });
+          observer.observe({ entryTypes: ['resource'] });
+        } catch { /* Ignore unsupported observer environments */ }
+      }
+
+      return cleanup;
+    }
+    return { extractBasePath, matchApiBase, resolveApiBase, observeApiBase, resetApiBaseCache, isEducoderPage, watchEducoderSite };
+  })();
+
   // --- src/core/constants.js ---
   const mod_core_constants = (() => {
-    const VERSION = '1.2.0';
-    const API = 'https://data.educoder.net/api';
+    const VERSION = '1.2.1';
     const AK = 'e9dd5b4322f9f7d83d009de9bfa100c3';
     const SK = '2e3da06ae26ba9f76a5d8d355746f2fe';
 
@@ -96,7 +268,7 @@
     const HOST_TAG = 'tg-answer-assistant';
     const DOCK_EDGE = 10;
     const LOG_CAPACITY = 40;
-    return { VERSION, API, AK, SK, TIMING, STORAGE_KEYS, MARK, ERROR_TEXT, PHASE_LABEL, MSG_LEVEL, HOST_TAG, DOCK_EDGE, LOG_CAPACITY };
+    return { VERSION, AK, SK, TIMING, STORAGE_KEYS, MARK, ERROR_TEXT, PHASE_LABEL, MSG_LEVEL, HOST_TAG, DOCK_EDGE, LOG_CAPACITY };
   })();
 
   // --- src/core/utils.js ---
@@ -485,16 +657,24 @@
 
   // --- src/platform/route.js ---
   const mod_platform_route = (() => {
+    const { extractBasePath } = mod_core_site;
+
     /**
-     * URL route parser for extracting course, homework, and challenge identifiers.
+     * URL route parser for extracting deployment prefix, course, homework, and challenge identifiers.
      */
     const Route = {
+      /** Returns the normalized pathname without a trailing slash. */
       path() { return location.pathname.replace(/\/$/, ''); },
+      /** Extracts any reverse-proxy deployment sub-path prefix preceding Educoder routes. */
+      basePath(pathname = location.pathname) { return extractBasePath(pathname); },
+      /** Extracts the classroom/course identifier from root or sub-path deployments. */
       courseId() {
-        const hit = location.pathname.match(/^\/classrooms\/([^/]+)/);
+        const hit = location.pathname.match(/(?:^|\/)classrooms\/([^/]+)/);
         return hit ? hit[1] : '';
       },
-      isTask(path = this.path()) { return /^\/tasks\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path); },
+      /** Returns `true` when the path points to an Educoder challenge stage page. */
+      isTask(path = this.path()) { return /(?:^|\/)tasks\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path); },
+      /** Extracts the homework identifier from the current route path or query parameters. */
       homeworkId() {
         const hit = location.pathname.match(/\/shixun_homework\/(\d+)/);
         if (hit) return Number(hit[1]);
@@ -505,12 +685,15 @@
         const queryId = Number(new URLSearchParams(location.search || '').get('homework_common_id'));
         return Number.isFinite(queryId) && queryId > 0 ? queryId : 0;
       },
+      /** Parses `gameId`, `homeworkId`, and `courseId` from a challenge URL at any base path. */
       keyOf(url = location.href) {
         const parsed = new URL(url);
         const parts = parsed.pathname.split('/').filter(Boolean);
-        if (parts[0] !== 'tasks' || parts.length < 3) throw new Error('不是关卡地址');
-        const homeworkId = parsed.searchParams.get('homework_common_id') || (parts.length >= 4 ? parts[2] : '');
-        return { gameId: parts[3] || parts[parts.length - 1], homeworkId, courseId: parts[1] };
+        const taskIdx = parts.indexOf('tasks');
+        if (taskIdx < 0 || parts.length - taskIdx < 3) throw new Error('不是关卡地址');
+        const tail = parts.slice(taskIdx);
+        const homeworkId = parsed.searchParams.get('homework_common_id') || (tail.length >= 4 ? tail[2] : '');
+        return { gameId: tail[3] || tail[tail.length - 1], homeworkId, courseId: tail[1] };
       },
     };
     return { Route };
@@ -522,6 +705,7 @@
 
     function parseAuthCookies() {
       let session = null;
+      let trustieSession = null;
       let autologin = null;
       const raw = typeof document !== 'undefined' ? document.cookie : '';
       for (const chunk of String(raw || '').split(';')) {
@@ -532,12 +716,16 @@
         if (session === null && name === '_educoder_session') {
           session = entry.slice(eq + 1);
           if (autologin !== null) break;
+        } else if (trustieSession === null && name === '_trustie_session') {
+          trustieSession = entry.slice(eq + 1);
         } else if (autologin === null && name === 'autologin_trustie') {
           autologin = entry.slice(eq + 1);
           if (session !== null) break;
         }
       }
-      return { session: session || '', autologin: autologin || '' };
+      const activeName = session !== null ? '_educoder_session' : (trustieSession !== null ? '_trustie_session' : '');
+      const activeValue = session ?? trustieSession ?? '';
+      return { session: activeValue, cookieName: activeName, autologin: autologin || '' };
     }
 
     /**
@@ -546,10 +734,10 @@
     const Session = {
       /** Single-pass read returning both session token and serialized Cookie header for `Http.once`. */
       authSnapshot() {
-        const { session, autologin } = parseAuthCookies();
+        const { session, cookieName, autologin } = parseAuthCookies();
         const parts = [];
         if (autologin) parts.push(`autologin_trustie=${autologin}`);
-        if (session) parts.push(`_educoder_session=${session}`);
+        if (session && cookieName) parts.push(`${cookieName}=${session}`);
         return { session, cookie: parts.join('; ') };
       },
       zzud() {
@@ -651,10 +839,11 @@
 
   // --- src/core/transport.js ---
   const mod_core_transport = (() => {
-    const { API, ERROR_TEXT, TIMING } = mod_core_constants;
+    const { ERROR_TEXT, TIMING } = mod_core_constants;
     const { abortError, isAbortError, sleep } = mod_core_utils;
     const { Crypto } = mod_core_crypto;
     const { Session } = mod_core_session;
+    const { resolveApiBase } = mod_core_site;
 
     /**
      * Unified `GM_xmlhttpRequest` transport wrapper with single-settlement guards,
@@ -785,7 +974,7 @@
         const LIMIT = TIMING.httpTimeout;
         const res = await gmRequest({
           method,
-          url: API + path,
+          url: resolveApiBase() + path,
           headers,
           data,
           timeout: LIMIT,
@@ -1381,6 +1570,7 @@
 
   // --- src/platform/model.js ---
   const mod_platform_model = (() => {
+    const { resolveApiBase } = mod_core_site;
     const { norm, normalizeMatchRule, splitPaths } = mod_core_utils;
 
     /**
@@ -1401,7 +1591,7 @@
             continue;
           }
           if (!type.startsWith('image/')) continue;
-          found.add(`${location.origin}/api/attachments/${hit[1]}?type=${type}`);
+          found.add(`${resolveApiBase()}/attachments/${hit[1]}?type=${type}`);
         }
         return [...found];
       },
@@ -1945,6 +2135,7 @@
           const total = TIMING.envStartAttempts;
           let lastReason = '';
           let sawStatusZeroWithoutSsh = false;
+          let vncOnly = false;
 
           for (let attempt = 1; attempt <= total; attempt += 1) {
             if (signal?.aborted) throw abortError();
@@ -1968,11 +2159,19 @@
                 lease = nextLease;
                 return pod;
               }
+
+              const rawMsg = String(resp?.message || '').trim();
+              const usefulMsg = rawMsg && !/^(?:success|ok)$/i.test(rawMsg) ? rawMsg : '';
               if (resp?.status === 0) {
                 sawStatusZeroWithoutSsh = true;
-                lastReason = String(resp?.message || '容器已响应，但未获取到 SSH 地址（可能仅开放 VNC）');
+                if (data.link_url) {
+                  vncOnly = true;
+                  lastReason = usefulMsg || '容器仅开放 VNC，未提供 SSH 端口或登录凭据';
+                  break;
+                }
+                lastReason = usefulMsg || '容器已响应，但尚未获取到 SSH 端口或登录凭据';
               } else {
-                lastReason = String(resp?.message || '平台未返回有效容器信息');
+                lastReason = usefulMsg || '平台未返回有效容器信息';
               }
             } catch (error) {
               if (isAbortError(error) || signal?.aborted) throw abortError();
@@ -1994,7 +2193,9 @@
           if (sawStatusZeroWithoutSsh) {
             await deleteRemotePod(nextLease, { silent: true });
           }
-          throw new Error(`容器启动失败：${lastReason.slice(0, 120)}`);
+          const err = new Error(`容器启动失败：${lastReason.slice(0, 120)}`);
+          if (vncOnly) err.code = 'VNC_ONLY';
+          throw err;
         },
 
         /** Executes a shell command against the open session pod. */
@@ -3011,7 +3212,18 @@
         let detail = ctx.detail;
         let expected = await readExpected(detail, ctx, deps);
 
-        const { pod, reused } = await ensureContainer(session, ctx, state);
+        let pod;
+        let reused = false;
+        try {
+          ({ pod, reused } = await ensureContainer(session, ctx, state));
+        } catch (error) {
+          if (error.code === 'VNC_ONLY') {
+            state.skipReason = 'Linux 环境仅开放 VNC（平台未下发 SSH 端口与凭据）';
+            log('　容器仅开放 VNC（无 SSH 端口与凭据），已回收实例并跳过该实训', MSG_LEVEL.WARN);
+            return { status: 'skipped', title: model.title, reason: state.skipReason };
+          }
+          throw error;
+        }
         const podLabel = pod?.host ? `${pod.host}:${pod.port}` : '已连接';
 
         // Educoder only populates test_sets for some Linux labs after the stage has been graded once
@@ -5713,6 +5925,7 @@
   })();
 
   // --- src/main.js ---
+  const { isEducoderPage, observeApiBase, watchEducoderSite } = mod_core_site;
   const { Prefs } = mod_config_prefs;
   const { AiSettings } = mod_config_ai_settings;
   const { TemplateCache } = mod_config_template_cache;
@@ -5724,10 +5937,15 @@
   const { createRunner } = mod_runner_runner;
   const { createView } = mod_ui_view;
 
+  let booted = false;
+
   /**
    * Initializes preferences, mounts the Shadow DOM assistant dock, and starts the SPA route watcher.
    */
   function boot() {
+    if (booted) return;
+    booted = true;
+    observeApiBase();
     Prefs.load();
     AiSettings.load();
     const store = createStore();
@@ -5751,6 +5969,18 @@
     view.startWatcher();
   }
 
-  if (document.body) boot();
-  else document.addEventListener('DOMContentLoaded', boot, { once: true });
+  /**
+   * Boots immediately on detected Educoder / Trustie deployments (public or intranet),
+   * otherwise passively watches SPA transitions and API traffic until Educoder markers appear.
+   */
+  function init() {
+    if (isEducoderPage()) {
+      boot();
+      return;
+    }
+    watchEducoderSite(boot);
+  }
+
+  if (document.body) init();
+  else document.addEventListener('DOMContentLoaded', init, { once: true });
 })();

@@ -98,6 +98,7 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
       const total = TIMING.envStartAttempts;
       let lastReason = '';
       let sawStatusZeroWithoutSsh = false;
+      let vncOnly = false;
 
       for (let attempt = 1; attempt <= total; attempt += 1) {
         if (signal?.aborted) throw abortError();
@@ -121,11 +122,19 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
             lease = nextLease;
             return pod;
           }
+
+          const rawMsg = String(resp?.message || '').trim();
+          const usefulMsg = rawMsg && !/^(?:success|ok)$/i.test(rawMsg) ? rawMsg : '';
           if (resp?.status === 0) {
             sawStatusZeroWithoutSsh = true;
-            lastReason = String(resp?.message || '容器已响应，但未获取到 SSH 地址（可能仅开放 VNC）');
+            if (data.link_url) {
+              vncOnly = true;
+              lastReason = usefulMsg || '容器仅开放 VNC，未提供 SSH 端口或登录凭据';
+              break;
+            }
+            lastReason = usefulMsg || '容器已响应，但尚未获取到 SSH 端口或登录凭据';
           } else {
-            lastReason = String(resp?.message || '平台未返回有效容器信息');
+            lastReason = usefulMsg || '平台未返回有效容器信息';
           }
         } catch (error) {
           if (isAbortError(error) || signal?.aborted) throw abortError();
@@ -147,7 +156,9 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
       if (sawStatusZeroWithoutSsh) {
         await deleteRemotePod(nextLease, { silent: true });
       }
-      throw new Error(`容器启动失败：${lastReason.slice(0, 120)}`);
+      const err = new Error(`容器启动失败：${lastReason.slice(0, 120)}`);
+      if (vncOnly) err.code = 'VNC_ONLY';
+      throw err;
     },
 
     /** Executes a shell command against the open session pod. */

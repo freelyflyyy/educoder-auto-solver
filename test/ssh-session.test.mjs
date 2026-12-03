@@ -144,30 +144,66 @@ test('createSshSession.open validates params, is idempotent per session, request
     assert.equal(recoverCalls, 2);
     assert.deepEqual(sleepDurations, [TIMING.envStartBackoff]);
 
-    // 3. VNC-only response (status 0 without SSH host) retries and reclaims once after attempts exhaust
+    // 3. Empty data with status 0 (even with message: "success") retries and reclaims once after exhausting
     sleepDurations.length = 0;
-    let vncAttempts = 0;
-    const vncDeletes = [];
-    const vncSession = createSshSession({
+    let emptyDataAttempts = 0;
+    const emptyDataDeletes = [];
+    const emptyDataSession = createSshSession({
       api: {
         async startEnv() {
-          vncAttempts += 1;
-          return { status: 0, data: {} };
+          emptyDataAttempts += 1;
+          return { status: 0, message: 'success', data: {} };
         },
         async exitDeletePod(shixunId, params, signal) {
-          vncDeletes.push({ shixunId, params, signal });
+          emptyDataDeletes.push({ shixunId, params, signal });
         },
       },
       sshClient: {},
     });
-    await assert.rejects(vncSession.open(makeStageModel(), key), /容器启动失败/);
-    assert.equal(vncAttempts, TIMING.envStartAttempts);
-    assert.equal(vncDeletes.length, 1);
-    assert.deepEqual(vncDeletes[0], {
+    await assert.rejects(
+      emptyDataSession.open(makeStageModel(), key),
+      err => /容器启动失败：容器已响应，但尚未获取到 SSH 端口/.test(err.message) && err.code === undefined,
+    );
+    assert.equal(emptyDataAttempts, TIMING.envStartAttempts);
+    assert.equal(emptyDataDeletes.length, 1);
+    assert.deepEqual(emptyDataDeletes[0], {
       shixunId: 'ms-1',
       params: { envId: 88, gameDbId: 555, tabType: 3, homeworkId: 1 },
       signal: undefined,
     });
+
+    // 3b. Intranet VNC-only response (status 0, message "success", link_url present, no SSH port/user/pass)
+    // must NOT sleep/retry and must reclaim the container immediately with code 'VNC_ONLY'
+    sleepDurations.length = 0;
+    let vncOnlyAttempts = 0;
+    const vncOnlyDeletes = [];
+    const vncOnlySession = createSshSession({
+      api: {
+        async startEnv() {
+          vncOnlyAttempts += 1;
+          return {
+            status: 0,
+            message: 'success',
+            data: {
+              link_url: 'http://172.16.36.150/novnc/vnc_lite.html?path=novnc/websockify?token=ODUyOTM1NA==',
+              remaining_time: 7153000,
+              ssh_address: '172.16.36.150',
+            },
+          };
+        },
+        async exitDeletePod(shixunId, params, signal) {
+          vncOnlyDeletes.push({ shixunId, params, signal });
+        },
+      },
+      sshClient: {},
+    });
+    await assert.rejects(
+      vncOnlySession.open(makeStageModel(), key),
+      err => err.code === 'VNC_ONLY' && /仅开放 VNC/.test(err.message),
+    );
+    assert.equal(vncOnlyAttempts, 1, 'VNC-only pod must fail fast without retrying');
+    assert.equal(sleepDurations.length, 0, 'VNC-only pod must not sleep');
+    assert.equal(vncOnlyDeletes.length, 1, 'VNC-only pod must be reclaimed via exitDeletePod');
 
     // 4. Status -1 (Educoder pod-quota/start error) retries with linear backoff and can recover;
     // hard errors 403 / -102 fail immediately without sleeping
