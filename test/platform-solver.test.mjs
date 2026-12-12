@@ -161,6 +161,11 @@ test('Model.read normalizes choices, strict image/* filtering, unity, and linuxE
     assert.equal(model.cases.length, 1);
     assert.equal(model.linuxEnv, false);
     assert.equal(model.rules.matchRule, 'full 且忽略空格');
+
+    // Tab_type takes precedence over mirror_name so Office-VNC stages are not misclassified as linuxEnv
+    assert.equal(Model.read({ shixun_environments: [{ tab_type: 1 }], mirror_name: 'Office-VNC' }).linuxEnv, false);
+    assert.equal(Model.read({ shixun_environments: [{ tab_type: 4 }], mirror_name: 'Word-VNC' }).linuxEnv, false);
+    assert.equal(Model.read({ shixun_environments: [], mirror_name: 'StarUML-VNC' }).linuxEnv, true);
   });
 });
 
@@ -512,6 +517,22 @@ test('Api.startEnv and Api.exitDeletePod build dynamic origin URLs, canonical pa
       homework_common_id: 4074857,
     });
 
+    mockResponse = { content: { content: Buffer.from('参考文本\n', 'utf8').toString('base64') } };
+    const repData = await Api.repContent('g1', 4074857);
+    assert.equal(requested.method, 'GET');
+    const repUrl = new URL(requested.url);
+    assert.equal(repUrl.pathname, '/api/tasks/g1/rep_content.json');
+    assert.equal(repUrl.searchParams.get('homework_common_id'), '4074857');
+    assert.equal(repUrl.searchParams.get('zzud'), 'u1');
+    assert.equal(repUrl.searchParams.has('path'), false);
+    assert.equal(repData.content.content, Buffer.from('参考文本\n', 'utf8').toString('base64'));
+
+    const decoded = await Api.readFile('g1', 4074857, 'step1/a.txt');
+    const readUrl = new URL(requested.url);
+    assert.equal(readUrl.pathname, '/api/tasks/g1/rep_content.json');
+    assert.equal(readUrl.searchParams.get('path'), 'step1/a.txt');
+    assert.equal(decoded, '参考文本\n');
+
     const ac = new AbortController();
     ac.abort();
     await assert.rejects(
@@ -520,6 +541,10 @@ test('Api.startEnv and Api.exitDeletePod build dynamic origin URLs, canonical pa
     );
     await assert.rejects(
       Api.exitDeletePod('shixun-abc', { envId: 88, gameDbId: 999, homeworkId: 4074857 }, ac.signal),
+      err => isAbortError(err),
+    );
+    await assert.rejects(
+      Api.repContent('g1', 4074857, ac.signal),
       err => isAbortError(err),
     );
   } finally {

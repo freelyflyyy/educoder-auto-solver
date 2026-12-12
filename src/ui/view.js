@@ -92,6 +92,8 @@ export function createView({
         scanCount: $('scanCount'),
         rows: $('rows'),
         logs: $('logs'),
+        copyLogs: $('copyLogs'),
+        clearLogs: $('clearLogs'),
         start: $('start'),
         stop: $('stop'),
         again: $('again'),
@@ -103,6 +105,7 @@ export function createView({
         rate: $('rate'),
         passedList: $('passedList'),
         skippedList: $('skippedList'),
+        skippedHint: $('skippedHint'),
         failedList: $('failedList'),
         ended: $('ended'),
       };
@@ -143,7 +146,8 @@ export function createView({
       notice.className = 'toast ' + level;
       notice.hidden = false;
       clearTimeout(this.toastTimer);
-      this.toastTimer = setTimeout(() => { notice.hidden = true; }, 2400);
+      const duration = level === MSG_LEVEL.WARN || level === MSG_LEVEL.ERROR ? 3200 : 2400;
+      this.toastTimer = setTimeout(() => { notice.hidden = true; }, duration);
     },
     /** Batches multiple state updates within the same animation frame into a single DOM render pass. */
     schedule() {
@@ -204,7 +208,7 @@ export function createView({
       const { phase, course, jobs, logs, results } = store.state;
       const scanning = phase === 'scanning';
 
-      const courseText = course.name || '请先进入课程作业或实训关卡页';
+      const courseText = course.name || '请先打开课程作业或关卡页';
       if (cache.courseText !== courseText) {
         cache.courseText = courseText;
         els.course.textContent = courseText;
@@ -215,12 +219,12 @@ export function createView({
       const currentText = activeItem
         ? `${phase === 'paused' ? '已暂停于' : '正在作答'}：${this.currentLabel(activeItem)}`
         : phase === 'countdown'
-          ? '即将开始自动答题…'
+          ? '即将开始…'
           : scanning
-            ? '正在扫描课程作业与关卡…'
+            ? '正在扫描作业与关卡…'
             : jobs.length
-              ? '已就绪，点击下方「开始答题」启动'
-              : '等待扫描课程作业…';
+              ? '已就绪，点击「开始答题」'
+              : '等待扫描…';
       if (cache.currentText !== currentText) {
         cache.currentText = currentText;
         els.current.textContent = currentText;
@@ -265,7 +269,7 @@ export function createView({
           cache.activeJobId = activeJobId;
           els.rows.replaceChildren(...(jobs.length
             ? jobs.map(job => this.jobRow(job, activeItem))
-            : [this.field('当前没有待完成的作业', 'empty')]));
+            : [this.field('当前没有待办作业', 'empty')]));
         }
       }
 
@@ -283,10 +287,13 @@ export function createView({
       if (cache.logsRev === store.rev.logs && cache.logRows === limit) return;
 
       const visibleLogs = logs.slice(-limit);
+      els.copyLogs.disabled = !logs.length;
+      els.clearLogs.disabled = !logs.length;
+
       const logsEl = els.logs;
       if (!visibleLogs.length) {
         if (!cache.logsEmpty || !logsEl.firstElementChild) {
-          logsEl.replaceChildren(this.field('点击下方「开始答题」后将在此显示实时进度', 'empty'));
+          logsEl.replaceChildren(this.field('点击「开始答题」查看进度', 'empty'));
         }
         cache.logsEmpty = true;
         cache.lastLogSeq = 0;
@@ -295,6 +302,9 @@ export function createView({
         return;
       }
 
+      // Preserve user scroll position when reading earlier logs; auto-follow only when near the bottom.
+      const shouldAutoScroll = cache.logsEmpty
+        || (logsEl.scrollHeight - logsEl.scrollTop - logsEl.clientHeight <= 24);
       const canAppend = !cache.logsEmpty && cache.logRows === limit && cache.lastLogSeq > 0;
       const newEntries = canAppend ? visibleLogs.filter(entry => entry.seq > cache.lastLogSeq) : null;
 
@@ -315,22 +325,33 @@ export function createView({
       const newestSeq = visibleLogs[visibleLogs.length - 1].seq;
       if (newestSeq !== cache.lastLogSeq) {
         cache.lastLogSeq = newestSeq;
-        logsEl.scrollTop = logsEl.scrollHeight;
+        if (shouldAutoScroll) logsEl.scrollTop = logsEl.scrollHeight;
       }
     },
     logRow(entry) {
       const row = document.createElement('div');
-      row.className = 'log';
+      const raw = String(entry.message ?? '');
+      let text = raw;
+      if (raw.startsWith('→ ')) {
+        row.className = 'log is-stage';
+      } else if (raw.startsWith('　')) {
+        row.className = 'log is-sub';
+        text = raw.slice(1);
+      } else if (raw.startsWith('✓ ') || raw.startsWith('⏭ ') || raw.startsWith('✕ ')) {
+        row.className = 'log is-outcome';
+      } else {
+        row.className = 'log';
+      }
       const timestamp = document.createElement('time');
       timestamp.textContent = entry.time;
-      row.append(timestamp, this.field(entry.message, entry.level));
+      row.append(timestamp, this.field(text, entry.level));
       return row;
     },
     renderScanState() {
       const { els } = this;
       const { done, total } = store.state.scanProgress;
       const percent = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
-      els.scanTitle.textContent = total ? '正在扫描待完成关卡…' : '正在读取课程作业列表…';
+      els.scanTitle.textContent = total ? '正在扫描关卡…' : '正在读取作业列表…';
       els.scanCount.textContent = total ? `已扫描 ${done} / ${total} 份作业` : '请稍候…';
       els.scanFill.style.width = `${percent}%`;
       els.scanBar.setAttribute('aria-valuenow', String(percent));
@@ -344,10 +365,19 @@ export function createView({
       els.resultBar.max = Math.max(1, settled);
       els.resultBar.value = passed.length;
       els.rate.textContent = settled
-        ? `本次共处理 ${settled} 关，通过率 ${(passed.length / settled * 100).toFixed(1)}%`
+        ? `共处理 ${settled} 关，通过率 ${(passed.length / settled * 100).toFixed(1)}%`
         : '暂无统计数据';
       els.passedList.textContent = passed.map(item => this.titleOf(item)).join('、') || '暂无记录';
       els.skippedList.textContent = this.grouped(skipped);
+      // Highlight unsolvable stages separately so users do not mistake intentional skips for script bugs.
+      const unsolvable = skipped.filter(item =>
+        /需手动完成|无需提交/.test(String(item.reason || ''))).length;
+      if (els.skippedHint) {
+        els.skippedHint.hidden = !unsolvable;
+        els.skippedHint.textContent = unsolvable
+          ? `其中 ${unsolvable} 关需手动完成，并非脚本异常。`
+          : '';
+      }
       els.failedList.textContent = this.grouped(failed);
       els.ended.textContent = `完成时间：${this.finishedAt}`;
       els.retry.disabled = !failed.length;
@@ -427,6 +457,33 @@ export function createView({
         });
       };
       els.retry.onclick = () => runner.retryFailed();
+      els.copyLogs.onclick = () => this.copyLogs();
+      els.clearLogs.onclick = () => {
+        store.clearLogs();
+        this.toast('日志已清空', MSG_LEVEL.INFO);
+      };
+    },
+    async copyLogs() {
+      const logs = store.state.logs;
+      if (!logs.length) return;
+      const text = logs.map(entry => `[${entry.time}] ${entry.message}`).join('\n');
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          area.remove();
+        }
+        this.toast('日志已复制', MSG_LEVEL.SUCCESS);
+      } catch {
+        this.toast('复制失败，请检查剪贴板权限', MSG_LEVEL.WARN);
+      }
     },
     toggleSettings() {
       if (this.panelView === 'settings') {

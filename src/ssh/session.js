@@ -70,7 +70,7 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
       });
       return true;
     } catch (error) {
-      if (!silent) log(`　释放容器失败：${error.message}`, MSG_LEVEL.WARN);
+      if (!silent) log(`· 释放实验环境失败：${error.message}`, MSG_LEVEL.WARN);
       return false;
     }
   }
@@ -146,7 +146,7 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
         if (attempt < total) {
           const waitMs = attempt * TIMING.envStartBackoff;
           log(
-            `　容器申请未就绪（${lastReason.slice(0, 80)}），${Math.round(waitMs / 1000)} 秒后重试（第 ${attempt}/${total} 次）…`,
+            `实验环境启动中，${Math.round(waitMs / 1000)} 秒后重试（${attempt}/${total}）…`,
             MSG_LEVEL.WARN,
           );
           await sleep(waitMs, signal);
@@ -173,7 +173,7 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
           if (isAbortError(error) || signal?.aborted) throw abortError();
           if (error.code === 'SSH_CONNECTION_FAILED' && attempt < maxAttempts) {
             log(
-              `　容器 SSH 端口尚未就绪，${Math.round(TIMING.sshConnectRetryGap / 1000)} 秒后重试…`,
+              `实验环境连接中，${Math.round(TIMING.sshConnectRetryGap / 1000)} 秒后重试…`,
               MSG_LEVEL.WARN,
             );
             await sleep(TIMING.sshConnectRetryGap, signal);
@@ -313,7 +313,7 @@ export function createSshSession({ api = Api, sshClient = SshClient } = {}) {
       lease = null;
       if (!activeLease) return false;
       const released = await deleteRemotePod(activeLease, { log });
-      if (released) log('　已释放容器实例', MSG_LEVEL.INFO);
+      if (released) log('· 已释放实验环境', MSG_LEVEL.INFO);
       return released;
     },
 

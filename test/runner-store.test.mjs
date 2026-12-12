@@ -61,6 +61,9 @@ test('Store maintains O(1) job map, monotonic revisions, bounded logs, and pub/s
   assert.ok(store.state.logs[LOG_CAPACITY - 1].seq > store.state.logs[0].seq);
   assert.ok(events.some(e => e.type === 'change' && e.immediate === false));
 
+  store.clearLogs();
+  assert.equal(store.state.logs.length, 0);
+
   off();
 });
 
@@ -267,9 +270,28 @@ test('Runner handles 401 by requeueing & pausing, and supports retryFailed & rou
   // retryFailed with failed items moves them back to queue and runs
   store.recordResult('failed', { gameId: 'g9', homeworkId: 1 }, 'boom');
   runner.retryFailed();
+  assert.ok(store.state.logs.some(entry => entry.message.includes('正在重试 1 个未通过关卡')));
   await waitDone();
   assert.equal(store.state.phase, 'done');
   assert.equal(store.state.results.passed.length, 2);
+
+  // alreadyPassed flag produces a distinct settlement log
+  store.recordResult('passed', { gameId: 'g-old', homeworkId: 1 });
+  runner.reset();
+  store.setJobs([{ id: 1, name: 'J1', shixun: 's1', total: 1, passed: 0, status: 'pending' }]);
+  store.setQueue([{ gameId: 'g-old', homeworkId: 1 }]);
+  fail401 = false;
+  const oldRunner = createRunner({
+    store,
+    prefs: makePrefs(),
+    route: {},
+    scanner: {},
+    solver: makeMockSolver(async item => ({ status: 'passed', title: item.gameId, alreadyPassed: true })),
+  });
+  store.setPhase('paused');
+  await oldRunner.start();
+  await waitDone();
+  assert.ok(store.state.logs.some(entry => entry.message === '✓ g-old　此前已通过'));
 
   // onRouteChange clears idle queue & triggers scan when panel open in work view
   runner.reset();

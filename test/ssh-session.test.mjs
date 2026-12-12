@@ -118,7 +118,7 @@ test('createSshSession.open validates params, is idempotent per session, request
       Array.from({ length: TIMING.envStartAttempts - 1 }, (_, i) => (i + 1) * TIMING.envStartBackoff),
     );
     assert.equal(
-      retryLogs.filter(([m, l]) => m.includes('容器申请未就绪') && l === MSG_LEVEL.WARN).length,
+      retryLogs.filter(([m, l]) => m.includes('实验环境启动中') && l === MSG_LEVEL.WARN).length,
       TIMING.envStartAttempts - 1,
     );
 
@@ -353,7 +353,7 @@ test('createSshSession.destroy releases leased pod idempotently and ignores remo
     params: { envId: 88, gameDbId: 555, tabType: 3, homeworkId: 9 },
     signal: undefined,
   }]);
-  assert.ok(logs.some(([m, l]) => m.includes('已释放容器实例') && l === MSG_LEVEL.INFO));
+  assert.ok(logs.some(([m, l]) => m.includes('已释放实验环境') && l === MSG_LEVEL.INFO));
   assert.equal(await session.destroy({ log: (m, l) => logs.push([m, l]) }), false);
   assert.equal(deleteCalls.length, 1);
 
@@ -376,7 +376,7 @@ test('createSshSession.destroy releases leased pod idempotently and ignores remo
   await failingSession.open(makeStageModel(), key);
   assert.equal(await failingSession.destroy({ log: (m, l) => warnLogs.push([m, l]) }), false);
   assert.equal(failingSession.isOpen(), false);
-  assert.ok(warnLogs.some(([m, l]) => m.includes('释放容器失败：pod already recycled') && l === MSG_LEVEL.WARN));
+  assert.ok(warnLogs.some(([m, l]) => m.includes('释放实验环境失败：pod already recycled') && l === MSG_LEVEL.WARN));
 });
 
 test('createSshSession.exec, probe, and readFile operate scoped to one session', async () => {
@@ -420,7 +420,7 @@ test('createSshSession.exec, probe, and readFile operate scoped to one session',
     assert.deepEqual(probeRes, { ok: true, detail: 'hello', durationMs: 40 });
     assert.equal(probeCalls, 2);
     assert.ok(sleepDurations.includes(TIMING.sshConnectRetryGap));
-    assert.ok(retryLogs.some(([msg, lvl]) => msg.includes('端口尚未就绪') && lvl === MSG_LEVEL.WARN));
+    assert.ok(retryLogs.some(([msg, lvl]) => msg.includes('实验环境连接中') && lvl === MSG_LEVEL.WARN));
   } finally {
     globalThis.setTimeout = origSetTimeout;
   }

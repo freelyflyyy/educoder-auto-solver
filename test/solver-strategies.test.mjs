@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MSG_LEVEL, TIMING } from '../src/core/constants.js';
+import { decodeBase64Text } from '../src/core/utils.js';
 import { ANSWER_HOOK_SCRIPT } from '../src/script/assets.js';
 import { CHALLENGE_TYPE, classifyChallenge } from '../src/solver/classifier.js';
+import {
+  MECHANISM,
+  detectMechanism,
+  findContainerScriptTargets,
+  findTextReferenceTarget,
+  isBinaryArtifact,
+  isCodeArtifactPath,
+  unsolvableReason,
+} from '../src/solver/mechanism.js';
 import { unityStrategy } from '../src/solver/strategies/unity.js';
 import { linuxEnvStrategy } from '../src/solver/strategies/linux-env.js';
 import { probeChoices, submitChoices, choiceStrategy } from '../src/solver/strategies/choice.js';
@@ -91,13 +101,16 @@ test('classifyChallenge classifies every challenge type and hybrid combination d
 });
 
 test('unityStrategy and linuxEnvStrategy reuse one container across stages and destroy it on teardown', async () => {
+  const unityState = {};
   const { ctx: unityCtx, logs: uLogs, notices: uNotices } = makeCtx({
     model: makeModel({ title: 'Unity 仿真', unity: true }),
   });
-  const unityRes = unityStrategy.solve(unityCtx);
+  const unityRes = unityStrategy.solve(unityCtx, { state: unityState });
   assert.equal(unityRes.status, 'skipped');
-  assert.equal(uLogs[0][1], MSG_LEVEL.WARN);
+  assert.equal(uLogs.length, 0, 'unity skip should be recorded once by runner outcome');
   assert.equal(uNotices[0][1], MSG_LEVEL.WARN);
+  unityStrategy.solve(unityCtx, { state: unityState });
+  assert.equal(uNotices.length, 1, 'unity notice should only fire once per job session');
 
   // 1. Unconfigured SSH: setup records skipReason and solve skips cleanly
   const prefs = createPrefs();
@@ -108,7 +121,7 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   });
   await linuxEnvStrategy.setup(lCtx1, { state: uncfgState, deps: { prefs } });
   assert.equal(lNotices1.length, 1);
-  assert.equal(lLogs1[0][1], MSG_LEVEL.WARN);
+  assert.equal(lLogs1.length, 0, 'setup should avoid duplicate skip log before solve');
   const lRes1 = await linuxEnvStrategy.solve(lCtx1, { session: {}, state: uncfgState, deps: {} });
   assert.equal(lRes1.status, 'skipped');
   assert.match(lRes1.reason, /未配置 SSH/);
@@ -185,9 +198,8 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   postGradeSets = null;
   const noSetRes = await linuxEnvStrategy.solve(noSetCtx, { session: { ssh: mockSsh }, state: sharedState, deps: mockDeps });
   assert.equal(noSetRes.status, 'skipped');
-  assert.match(noSetRes.reason, /未下发测试集/);
-  assert.ok(noSetLogs.some(([m]) => m.includes('先空跑评测回填')));
-  assert.ok(noSetLogs.some(([m, l]) => m.includes('空跑后仍没有测试集') && l === MSG_LEVEL.WARN));
+  assert.match(noSetRes.reason, /未提供评测数据/);
+  assert.ok(noSetLogs.some(([m]) => m.includes('试跑获取评测数据')));
   assert.equal(calls.filter(c => c === 'evaluator.grade').length, 1, 'must run only one probe evaluation');
   assert.equal(calls.filter(c => c === 'open').length, 1, 'probe evaluation requires an open container');
   assert.equal(destroyCount, 0, 'must retain container for subsequent stages in the job');
@@ -226,7 +238,7 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   assert.equal(backfillApiDetailCalls, 0, 'must reuse evalCtx.lastDetail without calling api.detail again');
   assert.equal(writes.get('/data/workspace/.evalpass/answer.txt'), 'backfilled-answer');
   assert.equal(
-    backfillLogs.some(([m]) => m.includes('复用容器')),
+    backfillLogs.some(([m]) => m.includes('复用实验环境')),
     false,
     'must log ensureContainer once rather than logging container reuse mid-stage',
   );
@@ -336,7 +348,7 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
     'must clean up staged answer directory with bounded timeout',
   );
   assert.equal(destroyCount, 0, 'must NOT destroy container between stages of the same job');
-  assert.ok(hiddenLogs.some(([m]) => m.includes('申请容器')));
+  assert.ok(hiddenLogs.some(([m]) => m.includes('正在启动实验环境')));
 
   // 2c. Stage 2 (direct test_sets + failure): reuses container without re-open/re-probe/re-hook, reads evalCtx.lastDetail
   calls.length = 0; writes.clear();
@@ -367,7 +379,7 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
     calls.some(c => typeof c === 'object' && c.cmd === `rm -rf -- '/data/workspace/.evalpass'` && c.timeoutMs === 5000),
   );
   assert.equal(destroyCount, 0, 'must still keep container until teardown at job end');
-  assert.ok(failLogs.some(([m]) => m.includes('复用容器（1.2.3.4:2222）')));
+  assert.ok(failLogs.some(([m]) => m.includes('复用实验环境，正在提交作答')));
 
   // 2d. Job teardown releases the shared container exactly once
   await linuxEnvStrategy.teardown({ session: { ssh: mockSsh }, state: stageState, log: () => {} });
@@ -438,9 +450,9 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   await linuxEnvStrategy.setup(badCtx, { state: badState, deps: mockDeps });
   await assert.rejects(
     linuxEnvStrategy.solve(badCtx, { session: { ssh: badSsh }, state: badState, deps: mockDeps }),
-    /SSH hello 测试未通过/,
+    /无法连接实验环境/,
   );
-  assert.ok(badLogs.some(([m, l]) => m.includes('SSH 连通测试失败') && l === MSG_LEVEL.ERROR));
+  assert.ok(badLogs.some(([m, l]) => m.includes('无法连接实验环境') && l === MSG_LEVEL.ERROR));
   assert.equal(badExecCalls, 0, 'must not run rm -rf when answer was never written');
   assert.equal(badDestroyCalls, 0);
   await linuxEnvStrategy.teardown({ session: { ssh: badSsh }, state: badState, log: () => {} });
@@ -466,8 +478,8 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   await linuxEnvStrategy.setup(vncCtx1, { state: vncState, deps: mockDeps });
   const vncRes1 = await linuxEnvStrategy.solve(vncCtx1, { session: { ssh: vncSsh }, state: vncState, deps: mockDeps });
   assert.equal(vncRes1.status, 'skipped');
-  assert.match(vncRes1.reason, /仅开放 VNC/);
-  assert.ok(vncLogs1.some(([m, l]) => m.includes('仅开放 VNC') && l === MSG_LEVEL.WARN));
+  assert.match(vncRes1.reason, /仅支持桌面操作/);
+  assert.ok(vncLogs1.some(([m]) => m.includes('正在启动实验环境')));
   assert.equal(vncOpenCalls, 1);
 
   const { ctx: vncCtx2 } = makeCtx({
@@ -476,7 +488,7 @@ test('unityStrategy and linuxEnvStrategy reuse one container across stages and d
   });
   const vncRes2 = await linuxEnvStrategy.solve(vncCtx2, { session: { ssh: vncSsh }, state: vncState, deps: mockDeps });
   assert.equal(vncRes2.status, 'skipped');
-  assert.match(vncRes2.reason, /仅开放 VNC/);
+  assert.match(vncRes2.reason, /仅支持桌面操作/);
   assert.equal(vncOpenCalls, 1, 'subsequent stages in the same job must reuse skipReason without calling open');
 });
 
@@ -525,7 +537,7 @@ test('choiceStrategy and codeStrategy execute cleanly through strategy interface
   });
   assert.deepEqual(hybridRes, { status: 'continue' });
   assert.equal(failedDetailCalls, 0);
-  assert.ok(hybridLogs.some(([msg, level]) => msg.includes('继续处理同关卡编程题') && level === MSG_LEVEL.WARN));
+  assert.ok(hybridLogs.some(([msg, level]) => msg.includes('继续作答本关编程题') && level === MSG_LEVEL.INFO));
 
   let written = null;
   const { ctx: t1Ctx } = makeCtx({ model: makeModel({ title: '填空关', paths: ['step1/ans.txt'] }) });
@@ -835,7 +847,7 @@ test('pickOutput 只在平台评过之后才把空串当作有效期望值', asy
     ctx.model.env = { tab_type: 3, shixun_environment_id: 11 };
     await linuxEnvStrategy.setup(ctx, { state, deps: h.deps });
     const res = await linuxEnvStrategy.solve(ctx, { session: { ssh: h.ssh }, state, deps: h.deps });
-    assert.ok(logs.some(([m]) => m.includes('先空跑评测回填')), '未评过的空串要先空跑');
+    assert.ok(logs.some(([m]) => m.includes('试跑获取评测数据')), '未评过的空串要先空跑');
     assert.equal(h.writes.get('/data/workspace/.evalpass/answer.txt'), '', '回填后按空串作答');
     assert.equal(res.status, 'failed', '评测没通过就如实返回 failed');
   }
@@ -851,7 +863,7 @@ test('pickOutput 只在平台评过之后才把空串当作有效期望值', asy
     ctx.model.env = { tab_type: 3, shixun_environment_id: 12 };
     await linuxEnvStrategy.setup(ctx, { state, deps: h.deps });
     await linuxEnvStrategy.solve(ctx, { session: { ssh: h.ssh }, state, deps: h.deps });
-    assert.ok(!logs.some(([m]) => m.includes('先空跑评测回填')), '已评过就不该再空跑');
+    assert.ok(!logs.some(([m]) => m.includes('试跑获取评测数据')), '已评过就不该再空跑');
     assert.equal(h.writes.get('/data/workspace/.evalpass/answer.txt'), '');
     assert.equal(h.calls.filter(c => c === 'grade').length, 1, '只评一次');
   }
@@ -869,5 +881,376 @@ test('pickOutput 只在平台评过之后才把空串当作有效期望值', asy
     await linuxEnvStrategy.solve(ctx, { session: { ssh: h.ssh }, state, deps: h.deps });
     assert.equal(h.writes.get('/data/workspace/.evalpass/answer.txt'), '1');
     assert.equal(h.calls.filter(c => c === 'grade').length, 1);
+  }
+});
+
+test('mechanism helpers and decodeBase64Text classify artifact types and reject unsafe/binary inputs', () => {
+  assert.equal(detectMechanism(makeModel({ paths: [] })).mechanism, MECHANISM.NO_ARTIFACT);
+  assert.deepEqual(
+    {
+      m: detectMechanism(makeModel({ linuxEnv: true, paths: [' /step1/run.py ', 'step1/run.py', '../bad.py', 'a\\b.sh', 'step2/Helper.JAVA', 'bin/exec.sh', 'web/app.js'] })),
+      targets: findContainerScriptTargets(makeModel({ linuxEnv: true, paths: [' /step1/run.py ', 'step1/run.py', '../bad.py', 'a\\b.sh', 'step2/Helper.JAVA', 'bin/exec.sh', 'web/app.js'] })),
+    },
+    {
+      m: {
+        mechanism: MECHANISM.CONTAINER_SCRIPT,
+        solvable: true,
+        reason: '判分脚本在容器内执行且位于共享 NFS，可改写脚本直接输出结果',
+        target: '/step1/run.py',
+      },
+      targets: ['step1/run.py', 'step2/Helper.JAVA', 'bin/exec.sh', 'web/app.js'],
+    },
+  );
+  assert.equal(detectMechanism(makeModel({ paths: ['notes/answer.txt'] })).mechanism, MECHANISM.TEXT_REFERENCE);
+  assert.equal(detectMechanism(makeModel({ paths: ['report.docx'] })).mechanism, MECHANISM.SERVER_SIDE);
+  assert.equal(detectMechanism(makeModel({ paths: ['report.docx'] })).solvable, false);
+
+  assert.equal(isBinaryArtifact(makeModel({ paths: ['deliverable.xlsx', 'diagram.png'] })), true);
+  assert.equal(isBinaryArtifact(makeModel({ paths: ['main.c'] })), false);
+  assert.equal(isBinaryArtifact(makeModel({ paths: ['model.mdj'] })), false);
+  assert.equal(isBinaryArtifact(makeModel({ paths: ['src/main.py', 'README.pdf'] })), false);
+
+  assert.equal(isCodeArtifactPath('src/main.cpp'), true);
+  assert.equal(isCodeArtifactPath('report.docx'), false);
+  assert.equal(findTextReferenceTarget(makeModel({ paths: ['a.png', ' docs/out.md ', 'b.txt'] })), 'docs/out.md');
+
+  assert.equal(decodeBase64Text(Buffer.from('你好, world', 'utf8').toString('base64')), '你好, world');
+  assert.equal(decodeBase64Text(Buffer.from([0x50, 0x4b, 0x00, 0x03]).toString('base64')), null);
+  assert.equal(decodeBase64Text(Buffer.from([0xff, 0xfe]).toString('base64')), null);
+  assert.equal(typeof decodeBase64Text(Buffer.from([0xff, 0xfe]).toString('base64'), { rejectBinary: false }), 'string');
+  assert.equal(decodeBase64Text('not-valid-base64!!!'), null);
+  assert.equal(decodeBase64Text('', { rejectBinary: false }), '');
+
+  assert.match(unsolvableReason(makeModel({ env: { tab_type: 4 }, paths: ['doc.docx'] })), /Office 文档题/);
+  assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['step1/check/Main.java'] })), /暂不支持自动作答/);
+  assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['deliverable.docx'] })), /文档\/附件题/);
+  assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['step1/大赛报名表.xlsx', 'step1/Word素材2.txt'] })), /文档\/附件题/);
+  assert.match(unsolvableReason(makeModel({ env: { tab_type: 8 }, paths: [] })), /阅读关卡/);
+  assert.equal(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['main.py'] })), null);
+});
+
+test('codeStrategy skips binary deliverables and uses Tier 2.5 repContent with 401 passthrough', async () => {
+  // 1. Binary/document deliverable skips cleanly before brief()/AI calls without noisy logs
+  let briefCalled = false;
+  const { ctx: docCtx, logs: docLogs } = makeCtx({
+    model: makeModel({ title: '提交实验报告', paths: ['docs/report.docx'] }),
+  });
+  const docRes = await codeStrategy.solve(docCtx, {
+    deps: {
+      answerSource: {
+        async brief() { briefCalled = true; return {}; },
+      },
+    },
+  });
+  assert.equal(docRes.status, 'skipped');
+  assert.match(docRes.reason, /文档\/附件题/);
+  assert.equal(briefCalled, false);
+  assert.equal(docLogs.length, 0, 'pre-check skip should not emit extra log before runner outcome');
+
+  // 2. Plain-text deliverable uses Tier 2.5 repContent before lookup/AI
+  let submitted = null;
+  let lookupCalled = false;
+  const { ctx: repCtx } = makeCtx({
+    model: makeModel({ title: '文本产物题', paths: ['answer/result.txt'] }),
+  });
+  const repRes = await codeStrategy.solve(repCtx, {
+    deps: {
+      api: {
+        async repContent() {
+          return { content: { content: Buffer.from('标准文本结果\n', 'utf8').toString('base64') } };
+        },
+      },
+      answerSource: {
+        async brief() { return { checker: null, reference: null, cases: [] }; },
+        async checkerPlan() { return null; },
+        async lookupTarget() { lookupCalled = true; return ''; },
+      },
+      evaluator: {
+        async writeAndGrade(_d, _k, _m, files) { submitted = files; return true; },
+      },
+      codeGenerator: {},
+      prefs: createPrefs(),
+      aiSettings: { ready: () => false },
+    },
+  });
+  assert.deepEqual(repRes, { status: 'passed', title: '文本产物题' });
+  assert.deepEqual(submitted, { 'answer/result.txt': '标准文本结果\n' });
+  assert.equal(lookupCalled, false);
+
+  // 3. Binary repContent payload is rejected and 401 auth errors propagate
+  const noAiPrefs = createPrefs();
+  noAiPrefs.data = { ...noAiPrefs.defaults, aiFallback: false };
+  const { ctx: binRepCtx } = makeCtx({
+    model: makeModel({ title: '空文本兜底', paths: ['answer/result.md'] }),
+  });
+  const binRepRes = await codeStrategy.solve(binRepCtx, {
+    deps: {
+      api: {
+        async repContent() {
+          return { content: { content: Buffer.from([0x50, 0x4b, 0x00, 0x01]).toString('base64') } };
+        },
+      },
+      answerSource: {
+        async brief() { return { checker: null, reference: null, cases: [] }; },
+        async checkerPlan() { return null; },
+        async lookupTarget() { return ''; },
+      },
+      evaluator: {},
+      codeGenerator: {},
+      prefs: noAiPrefs,
+      aiSettings: { ready: () => false },
+    },
+  });
+  assert.equal(binRepRes.status, 'skipped');
+
+  await assert.rejects(
+    codeStrategy.solve(
+      makeCtx({ model: makeModel({ title: '登录过期', paths: ['answer/result.txt'] }) }).ctx,
+      {
+        deps: {
+          api: {
+            async repContent() {
+              const err = new Error('未登录');
+              err.code = 401;
+              throw err;
+            },
+          },
+          answerSource: {
+            async brief() { return { checker: null, reference: null, cases: [] }; },
+            async checkerPlan() { return null; },
+          },
+          evaluator: {},
+          codeGenerator: {},
+          prefs: createPrefs(),
+          aiSettings: { ready: () => false },
+        },
+      },
+    ),
+    err => err.code === 401,
+  );
+});
+
+test('linuxEnvStrategy skips binary artifacts, rewrites scripts safely, and never skips probe backfill via repContent', async () => {
+  const prefs = createPrefs();
+  prefs.data = { ...prefs.defaults, sshBase: 'https://ssh.example.dev', sshKey: '0123456789abcdef' };
+
+  // 1. Binary deliverable skips without opening container
+  let openCalls = 0;
+  const docState = {};
+  const { ctx: docCtx, logs: docLogs } = makeCtx({
+    model: makeModel({ title: 'Linux 文档产物', linuxEnv: true, paths: ['doc/final.pdf'] }),
+  });
+  await linuxEnvStrategy.setup(docCtx, { state: docState, deps: { prefs } });
+  const docRes = await linuxEnvStrategy.solve(docCtx, {
+    session: { ssh: { async open() { openCalls += 1; } } },
+    state: docState,
+    deps: { prefs },
+  });
+  assert.equal(docRes.status, 'skipped');
+  assert.equal(openCalls, 0);
+  assert.equal(docLogs.length, 0, 'pre-check skip should not emit extra log before runner outcome');
+
+  // 2. Rewrites .py/.java/.sh(mode 755)/.js while rejecting traversal and non-identifier Java filenames
+  const writes = [];
+  const rewriteSsh = {
+    isOpen: () => true,
+    currentPod: () => ({ host: '1.2.3.4', port: 22 }),
+    async writeFile(absPath, content, opts) {
+      writes.push({ path: absPath, content, mode: opts?.mode });
+    },
+    async exec() { return { stdout: '', stderr: '', exitCode: 0 }; },
+  };
+  const rewriteState = { containerReady: true, pod: { host: '1.2.3.4', port: 22 } };
+  const { ctx: rewriteCtx } = makeCtx({
+    detail: { challenge: { id: 40 }, test_sets: [{ output: "ok'1" }] },
+    model: makeModel({
+      title: '容器脚本重写',
+      linuxEnv: true,
+      paths: ['/step1/eval.py', 'step2/Checker.JAVA', 'step3/run.sh', 'step4/check.js', '../escape.py', 'step5/bad-name.java'],
+    }),
+  });
+  const rewriteRes = await linuxEnvStrategy.solve(rewriteCtx, {
+    session: { ssh: rewriteSsh },
+    state: rewriteState,
+    deps: { prefs, evaluator: { async grade() { return true; } } },
+  });
+  assert.deepEqual(rewriteRes, { status: 'passed', title: '容器脚本重写' });
+  assert.equal(writes.some(w => w.path.includes('..') || w.path.includes('bad-name')), false);
+  assert.deepEqual(writes.find(w => w.path === '/data/workspace/myshixun/step1/eval.py'), {
+    path: '/data/workspace/myshixun/step1/eval.py',
+    content: 'import sys\nsys.stdout.write("ok\'1")\n',
+    mode: '644',
+  });
+  assert.ok(writes.find(w => w.path === '/data/workspace/myshixun/step2/Checker.JAVA').content.includes('public class Checker'));
+  assert.deepEqual(writes.find(w => w.path === '/data/workspace/myshixun/step3/run.sh'), {
+    path: '/data/workspace/myshixun/step3/run.sh',
+    content: "#!/bin/sh\nprintf '%s' 'ok'\\''1'\n",
+    mode: '755',
+  });
+  assert.deepEqual(writes.find(w => w.path === '/data/workspace/myshixun/step4/check.js'), {
+    path: '/data/workspace/myshixun/step4/check.js',
+    content: 'process.stdout.write("ok\'1");\n',
+    mode: '644',
+  });
+
+  // 3. Dry evaluation backfill is NOT hijacked by repContent template code on .py challenges
+  let probeGrades = 0;
+  let repContentCalls = 0;
+  const probeWrites = new Map();
+  const { ctx: pyBackfillCtx, logs: pyBackfillLogs } = makeCtx({
+    detail: { challenge: { id: 41 }, test_sets: [] },
+    model: makeModel({ title: '空跑不被源码截胡', linuxEnv: true, paths: ['src/main.py'] }),
+  });
+  const pyBackfillRes = await linuxEnvStrategy.solve(pyBackfillCtx, {
+    session: {
+      ssh: {
+        isOpen: () => true,
+        currentPod: () => ({ host: '1.2.3.4', port: 22 }),
+        async writeFile(absPath, content) { probeWrites.set(absPath, content); },
+        async exec() { return { stdout: '', stderr: '', exitCode: 0 }; },
+      },
+    },
+    state: { containerReady: true, pod: { host: '1.2.3.4', port: 22 } },
+    deps: {
+      prefs,
+      api: {
+        async repContent() {
+          repContentCalls += 1;
+          return { content: { content: Buffer.from('# starter template\n', 'utf8').toString('base64') } };
+        },
+        async checkTestSets() { return { test_sets: [] }; },
+        async detail() { return { test_sets: [{ output: 'real-stdout' }] }; },
+      },
+      evaluator: {
+        async grade() {
+          probeGrades += 1;
+          return probeGrades === 2;
+        },
+      },
+    },
+  });
+  assert.deepEqual(pyBackfillRes, { status: 'passed', title: '空跑不被源码截胡' });
+  assert.equal(repContentCalls, 0, 'must not call repContent before probe backfill');
+  assert.equal(probeGrades, 2);
+  assert.equal(probeWrites.get('/data/workspace/.evalpass/answer.txt'), 'real-stdout');
+  assert.ok(pyBackfillLogs.some(([m]) => m.includes('已获取评测数据')));
+
+  // 4. Plain-text Linux target falls back to repContent only when test_sets remain empty after probe backfill
+  const txtWrites = new Map();
+  let txtGrades = 0;
+  const { ctx: txtFallbackCtx, logs: txtFallbackLogs } = makeCtx({
+    detail: { challenge: { id: 42 }, test_sets: [] },
+    model: makeModel({ title: 'Linux 文本参考兜底', linuxEnv: true, paths: ['out/answer.txt'] }),
+  });
+  const txtFallbackRes = await linuxEnvStrategy.solve(txtFallbackCtx, {
+    session: {
+      ssh: {
+        isOpen: () => true,
+        currentPod: () => ({ host: '1.2.3.4', port: 22 }),
+        async writeFile(absPath, content) { txtWrites.set(absPath, content); },
+        async exec() { return { stdout: '', stderr: '', exitCode: 0 }; },
+      },
+    },
+    state: { containerReady: true, pod: { host: '1.2.3.4', port: 22 } },
+    deps: {
+      prefs,
+      api: {
+        async checkTestSets() { return { test_sets: [] }; },
+        async detail() { return { test_sets: [] }; },
+        async repContent() {
+          return { content: { content: Buffer.from('文本参考内容', 'utf8').toString('base64') } };
+        },
+      },
+      evaluator: {
+        async grade() {
+          txtGrades += 1;
+          return txtGrades === 2;
+        },
+      },
+    },
+  });
+  assert.deepEqual(txtFallbackRes, { status: 'passed', title: 'Linux 文本参考兜底' });
+  assert.equal(txtWrites.get('/data/workspace/.evalpass/answer.txt'), '文本参考内容');
+  assert.ok(txtFallbackLogs.some(([m]) => m.includes('已获取参考文本')));
+});
+
+test('JobSession stageLog groups multi-step stage output under a single header and flags alreadyPassed', async () => {
+  const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', {
+    value: { origin: 'https://www.educoder.net' },
+    configurable: true,
+    writable: true,
+  });
+
+  try {
+    const stageLogs = [];
+    const session = createJobSession({ id: 77 }, {
+      deps: {
+        api: {
+          async detail(gameId) {
+            if (gameId === 'g-passed') {
+              return { challenge: { id: 1, subject: '已通过关', task_pass: '' }, game: { status: 2 } };
+            }
+            if (gameId === 'g-doc') {
+              return {
+                challenge: { id: 2, subject: 'Word 实验', path: 'doc.docx', task_pass: '' },
+                game: { status: 0 },
+                shixun_environments: [{ tab_type: 4 }],
+              };
+            }
+            return {
+              challenge: { id: 3, subject: '混合实训关', path: 'main.py', task_pass: '' },
+              game: { status: 0 },
+              shixun_environments: [{ tab_type: 1 }],
+              chooses: [{ position: 1, subject: 'Q1', category: 1, challenge_question: [{ position: 1, option_name: 'A' }] }],
+            };
+          },
+        },
+        model: Model,
+      },
+      classify: model => {
+        if (model.passed) return { kind: CHALLENGE_TYPE.EMPTY, steps: [] };
+        if (model.questions.length) return { kind: CHALLENGE_TYPE.HYBRID, steps: [CHALLENGE_TYPE.CHOICE, CHALLENGE_TYPE.CODE] };
+        return { kind: CHALLENGE_TYPE.CODE, steps: [CHALLENGE_TYPE.CODE] };
+      },
+      createSsh: () => ({ close() {} }),
+      strategies: {
+        [CHALLENGE_TYPE.CHOICE]: {
+          async solve(ctx) {
+            ctx.log('　选择题正在作答…');
+            return { status: 'continue' };
+          },
+        },
+        [CHALLENGE_TYPE.CODE]: {
+          async solve(ctx) {
+            if (unsolvableReason(ctx.model)) {
+              return { status: 'skipped', title: ctx.model.title, reason: unsolvableReason(ctx.model) };
+            }
+            ctx.log('正在提交代码…');
+            return { status: 'passed', title: ctx.model.title };
+          },
+        },
+      },
+    });
+
+    const passedRes = await session.solveStage({ gameId: 'g-passed', homeworkId: 77 }, { log: m => stageLogs.push(m) });
+    assert.deepEqual(passedRes, { status: 'passed', title: '已通过关', alreadyPassed: true });
+
+    const docRes = await session.solveStage({ gameId: 'g-doc', homeworkId: 77 }, { log: m => stageLogs.push(m) });
+    assert.equal(docRes.status, 'skipped');
+    assert.match(docRes.reason, /Office 文档题/);
+    assert.equal(stageLogs.length, 0, 'skipped pre-check stage must not emit a stage header');
+
+    const hybridRes = await session.solveStage({ gameId: 'g-hybrid', homeworkId: 77 }, { log: m => stageLogs.push(m) });
+    assert.deepEqual(hybridRes, { status: 'passed', title: '混合实训关' });
+    assert.deepEqual(stageLogs, [
+      '→ 混合实训关',
+      '　选择题正在作答…',
+      '　正在提交代码…',
+    ]);
+    await session.dispose();
+  } finally {
+    if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+    else delete globalThis.location;
   }
 });

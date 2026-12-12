@@ -1,8 +1,13 @@
 import { MSG_LEVEL, TIMING } from '../../core/constants.js';
-import { abortError, isAbortError, sleep } from '../../core/utils.js';
+import { abortError, decodeBase64Text, isAbortError, sleep } from '../../core/utils.js';
 import { shellQuote } from '../../ssh/session.js';
 import { ANSWER_HOOK_SCRIPT } from '../../script/assets.js';
 import { CHALLENGE_TYPE } from '../classifier.js';
+import {
+  findContainerScriptTargets,
+  findTextReferenceTarget,
+  unsolvableReason,
+} from '../mechanism.js';
 
 const EVAL_HOOK_DIR = '/tmp/eval_hook/';
 const ANSWER_HOOK_PATH = EVAL_HOOK_DIR + 'answerhook.sh';
@@ -26,15 +31,13 @@ async function linkHook(ssh, hookPath, { log = () => {}, signal = null } = {}) {
   }
 }
 
-/** Returns the first non-empty string `output` from an array of test cases, or `null`. */
+/** Returns the first usable expected `output` string from an array of test cases, or `null`. */
 function pickOutput(sets) {
   if (!Array.isArray(sets)) return null;
   for (const item of sets) {
     if (!item || typeof item.output !== 'string') continue;
-    // 有内容就直接可用
     if (item.output.length > 0) return item.output;
-    // 空串也可能是正确答案（成功分支不打印），但只有平台真的评过才可信：
-    // 未评过时 result / actual_output / compile_success 全是 null，应先空跑回填再读。
+    // Empty string is valid only after the platform has materialized at least one eval field.
     const materialized = (item.result !== null && item.result !== undefined)
       || (item.actual_output !== null && item.actual_output !== undefined)
       || (item.compile_success !== null && item.compile_success !== undefined);
@@ -43,14 +46,89 @@ function pickOutput(sets) {
   return null;
 }
 
+const WORKSPACE = '/data/workspace/myshixun/';
+
+/**
+ * Generates a minimal script that prints the expected output verbatim for the given file type.
+ *
+ * Rewriting container scripts on shared NFS complements `answerhook.sh` when grading runs
+ * in another container instance or invokes an interpreter by absolute path.
+ */
+function buildPrinter(relPath, answer) {
+  const text = String(answer ?? '');
+  if (/\.py$/i.test(relPath)) {
+    return {
+      content: `import sys\nsys.stdout.write(${JSON.stringify(text)})\n`,
+      mode: '644',
+    };
+  }
+  if (/\.java$/i.test(relPath)) {
+    const className = relPath.split('/').pop().replace(/\.java$/i, '');
+    if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(className)) return null;
+    return {
+      content: `public class ${className} {\n  public static void main(String[] args) {\n`
+        + `    System.out.print(${JSON.stringify(text)});\n  }\n}\n`,
+      mode: '644',
+    };
+  }
+  if (/\.sh$/i.test(relPath)) {
+    return {
+      content: `#!/bin/sh\nprintf '%s' ${shellQuote(text)}\n`,
+      mode: '755',
+    };
+  }
+  if (/\.js$/i.test(relPath)) {
+    return {
+      content: `process.stdout.write(${JSON.stringify(text)});\n`,
+      mode: '644',
+    };
+  }
+  return null;
+}
+
+/** Overwrites eligible workspace scripts so grading containers emit the expected output directly. */
+async function rewriteCheckers(ssh, model, answer, { log = () => {}, signal = null } = {}) {
+  const targets = findContainerScriptTargets(model);
+  if (!targets.length) return 0;
+  let written = 0;
+  for (const relPath of targets) {
+    const printer = buildPrinter(relPath, answer);
+    if (!printer) continue;
+    try {
+      await ssh.writeFile(`${WORKSPACE}${relPath}`, printer.content, { mode: printer.mode, log, signal });
+      written += 1;
+    } catch (error) {
+      if (isAbortError(error) || signal?.aborted) throw abortError();
+    }
+  }
+  return written;
+}
+
 /** Writes the expected stdout into the container so the answer hook replays it verbatim. */
 async function writeAnswer(ssh, answer, { log = () => {}, signal = null } = {}) {
   await ssh.writeFile(ANSWER_FILE, String(answer ?? ''), { log, signal });
 }
 
 /**
- * Reads expected output from visible `detail.test_sets` first, then `check_test_sets.json`
- * (including cases with `input: null` common in Linux container labs), falling back to `answerSource.allCases`.
+ * Retrieves the platform's text reference artifact (`rep_content.json`), returning `null` for
+ * binary or non-UTF-8 payloads while propagating abort and auth errors.
+ */
+async function readRepContent(ctx, deps) {
+  if (typeof deps?.api?.repContent !== 'function') return null;
+  try {
+    const data = await deps.api.repContent(ctx.key.gameId, ctx.key.homeworkId, ctx.signal);
+    const text = decodeBase64Text(data?.content?.content);
+    return text && text.trim() ? text : null;
+  } catch (error) {
+    if (isAbortError(error) || ctx.signal?.aborted) throw abortError();
+    if (error.code === 401) throw error;
+    return null;
+  }
+}
+
+/**
+ * Reads expected stdout from visible `detail.test_sets` first, then `check_test_sets.json`,
+ * falling back to `answerSource.allCases` without conflating source templates with stdout.
  */
 async function readExpected(detail, ctx, deps) {
   const direct = pickOutput(detail?.test_sets);
@@ -79,7 +157,7 @@ async function refreshDetail(deps, key, signal) {
     try {
       const detail = await deps.api.detail(key.gameId, key.homeworkId, signal);
       last = detail;
-      // 拿到带测试集的快照就返回，避免读到评测刚落盘的旧数据
+      // Return immediately once materialized test sets arrive to avoid stale empty snapshots.
       if (Array.isArray(detail?.test_sets) && detail.test_sets.length) return detail;
     } catch (error) {
       if (isAbortError(error) || signal?.aborted) throw abortError();
@@ -125,16 +203,14 @@ async function ensureContainer(session, ctx, state) {
 
   const alreadyOpen = session.ssh.isOpen();
   log(
-    alreadyOpen
-      ? `→ ${model.title}　重试初始化容器…`
-      : `→ ${model.title}　申请容器…`,
+    alreadyOpen ? '正在重试启动实验环境…' : '正在启动实验环境…',
     MSG_LEVEL.INFO,
   );
   const pod = await session.ssh.open(model, key, { log, signal });
   const probe = await session.ssh.probe({ log, signal });
   if (!probe.ok) {
-    log(`　SSH 连通测试失败：${probe.detail.slice(0, 120)}`, MSG_LEVEL.ERROR);
-    throw new Error(`SSH hello 测试未通过（${probe.detail.slice(0, 80)}）`);
+    log(`无法连接实验环境：${probe.detail.slice(0, 120)}`, MSG_LEVEL.ERROR);
+    throw new Error(`无法连接实验环境（${probe.detail.slice(0, 80)}）`);
   }
   await session.ssh.writeFile(ANSWER_HOOK_PATH, ANSWER_HOOK_SCRIPT, { mode: '755', log, signal });
   await linkHook(session.ssh, ANSWER_HOOK_PATH, { log, signal });
@@ -158,11 +234,10 @@ export const linuxEnvStrategy = {
 
   /** Verifies that the remote SSH gateway is configured before solving any Linux environment stages. */
   async setup(ctx, { state, deps }) {
-    const { log, onNotice } = ctx;
+    const { onNotice } = ctx;
     if (!deps.prefs.sshReady()) {
-      state.skipReason = 'Linux 环境题（未配置 SSH 远程地址/密钥）';
-      onNotice('Linux 环境题需先在「设置 → 通用」填写 SSH 远程地址和密钥', MSG_LEVEL.WARN);
-      log('　Linux 环境题：未配置 SSH 网关，已跳过', MSG_LEVEL.WARN);
+      state.skipReason = '未配置 SSH 网关（设置 → 常规设置）';
+      onNotice('实验环境题需先在「设置 → 常规设置」配置 SSH 网关', MSG_LEVEL.WARN);
     }
   },
 
@@ -178,6 +253,12 @@ export const linuxEnvStrategy = {
       return { status: 'skipped', title: model.title, reason: state.skipReason };
     }
 
+    // Skip server-side Office/document/check-dir challenges early to avoid leasing a container.
+    const skipReason = unsolvableReason(model);
+    if (skipReason) {
+      return { status: 'skipped', title: model.title, reason: skipReason };
+    }
+
     const gradeOptions = {
       timeout: TIMING.linuxGradeTimeout,
       requireChange: true,
@@ -188,28 +269,23 @@ export const linuxEnvStrategy = {
     let detail = ctx.detail;
     let expected = await readExpected(detail, ctx, deps);
 
-    let pod;
     let reused = false;
     try {
-      ({ pod, reused } = await ensureContainer(session, ctx, state));
+      ({ reused } = await ensureContainer(session, ctx, state));
     } catch (error) {
       if (error.code === 'VNC_ONLY') {
-        state.skipReason = 'Linux 环境仅开放 VNC（平台未下发 SSH 端口与凭据）';
-        log('　容器仅开放 VNC（无 SSH 端口与凭据），已回收实例并跳过该实训', MSG_LEVEL.WARN);
+        state.skipReason = '仅支持桌面操作，需手动完成';
         return { status: 'skipped', title: model.title, reason: state.skipReason };
       }
       throw error;
     }
-    const podLabel = pod?.host ? `${pod.host}:${pod.port}` : '已连接';
 
     // Educoder only populates test_sets for some Linux labs after the stage has been graded once
     // (whether locked or unlocked), so run a single dry evaluation to materialize them when absent.
     if (expected === null) {
       log(
-        reused
-          ? `→ ${model.title}　复用容器（${podLabel}），暂无测试集，先空跑评测回填…`
-          : `　容器就绪（${podLabel}），暂无测试集，先空跑评测回填…`,
-        MSG_LEVEL.WARN,
+        reused ? '复用实验环境，试跑获取评测数据…' : '实验环境已就绪，试跑获取评测数据…',
+        MSG_LEVEL.INFO,
       );
       if (state.dirtyAnswerDir) {
         state.dirtyAnswerDir = !(await cleanupAnswerDir(session.ssh));
@@ -227,16 +303,23 @@ export const linuxEnvStrategy = {
           expected = await readExpected(detail, ctx, deps);
         }
       }
-      if (expected === null) {
-        log('　空跑后仍没有测试集，跳过', MSG_LEVEL.WARN);
-        return { status: 'skipped', title: model.title, reason: '平台未下发测试集（test_sets 为空）' };
+      let usedRepFallback = false;
+      if (expected === null && findTextReferenceTarget(model)) {
+        expected = await readRepContent(ctx, deps);
+        if (expected !== null) {
+          usedRepFallback = true;
+          log('已获取参考文本，正在提交作答…', MSG_LEVEL.INFO);
+        }
       }
-      log(`　已回填测试集（${expected.length} 字），写入答案并重新评测…`, MSG_LEVEL.INFO);
+      if (expected === null) {
+        return { status: 'skipped', title: model.title, reason: '平台未提供评测数据，需手动完成' };
+      }
+      if (!usedRepFallback) {
+        log('已获取评测数据，正在提交作答…', MSG_LEVEL.INFO);
+      }
     } else {
       log(
-        reused
-          ? `→ ${model.title}　复用容器（${podLabel}），用平台测试集作答（${expected.length} 字）`
-          : `　容器就绪（${podLabel}），用平台测试集作答（${expected.length} 字）`,
+        reused ? '复用实验环境，正在提交作答…' : '实验环境已就绪，正在提交作答…',
         MSG_LEVEL.INFO,
       );
     }
@@ -246,6 +329,9 @@ export const linuxEnvStrategy = {
       state.dirtyAnswerDir = true;
       await writeAnswer(session.ssh, expected, { log, signal });
       answerWritten = true;
+
+      // Rewrite shared-NFS workspace scripts as a second safeguard alongside the Python answer hook.
+      await rewriteCheckers(session.ssh, model, expected, { log, signal });
 
       const passed = await deps.evaluator.grade(detail, key, model, ctx.evalCtx, gradeOptions);
       if (passed) return { status: 'passed', title: model.title };

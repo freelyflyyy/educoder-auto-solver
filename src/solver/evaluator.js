@@ -64,7 +64,7 @@ export function createEvaluator({ api = Api, answerSource = AnswerSource } = {})
       if (!commit) throw new Error('代码文件保存失败（未获取到提交版本号）');
 
       await sleep(TIMING.commitSettle, signal);
-      log('　代码已保存，正在提交平台评测…');
+      log('已提交，等待评测结果…');
 
       return this.grade(detail, key, model, evalCtx, { commitId: commit, log, signal });
     },
@@ -96,7 +96,7 @@ export function createEvaluator({ api = Api, answerSource = AnswerSource } = {})
         commitId,
       }), { log, signal });
       if (!accepted) {
-        const error = new Error('平台评测队列繁忙，本次评测请求未被受理');
+        const error = new Error('平台评测繁忙，请稍后再试');
         error.code = 'BUSY';
         throw error;
       }
@@ -126,7 +126,7 @@ export function createEvaluator({ api = Api, answerSource = AnswerSource } = {})
         if (signal?.aborted) throw abortError();
         tick += 1;
         if (log && tick % 5 === 0) {
-          log(`　正在等待平台返回评测结果（已耗时 ${Math.round((Date.now() - startedAt) / 1000)} 秒）…`);
+          log(`等待评测结果（${Math.round((Date.now() - startedAt) / 1000)} 秒）…`);
         }
         try {
           const detail = await api.detail(key.gameId, key.homeworkId, signal);

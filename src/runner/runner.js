@@ -68,18 +68,18 @@ export function createRunner({
     store.setJobs(jobs);
 
     if (!jobs.length) {
-      store.addLog('当前没有待完成的作业', MSG_LEVEL.WARN);
+      store.addLog('当前没有待办作业', MSG_LEVEL.WARN);
       store.setQueue([]);
       return store.state.jobs;
     }
 
-    store.addLog(`扫描到 ${jobs.length} 份待办作业，正在解析关卡链…`, MSG_LEVEL.INFO);
+    store.addLog(`发现 ${jobs.length} 份待办作业，正在读取关卡…`, MSG_LEVEL.INFO);
     const queue = await buildQueue(signal);
     if (signal.aborted) throw abortError();
     store.setQueue(queue);
     const total = queue.length;
     store.addLog(
-      total ? `扫描完成，共 ${total} 个关卡待答题` : '所有关卡均已通关，无需重复作答',
+      total ? `扫描完成，共 ${total} 关待作答` : '所有关卡均已完成',
       total ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN,
     );
     return store.state.jobs;
@@ -99,18 +99,14 @@ export function createRunner({
           store.state.course.id,
           signal,
         );
-        const estimated = job.total;
         store.updateJob(job.id, target => {
           target.total = items.length;
           if (!items.length) target.status = 'done';
         });
-        const note = estimated && estimated !== items.length
-          ? `（已过滤已通过关卡，共 ${estimated} 关）`
-          : '';
-        store.addLog(`· ${job.name}：待完成 ${items.length} 关${note}`);
+        store.addLog(`· ${job.name}：待作答 ${items.length} 关`);
       } catch (error) {
         if (isAbortError(error) || signal.aborted) throw abortError();
-        store.addLog(`· ${job.name} 关卡读取失败：${error.message}`, MSG_LEVEL.WARN);
+        store.addLog(`· ${job.name} 读取失败：${error.message}`, MSG_LEVEL.WARN);
       } finally {
         done += 1;
         store.setScanProgress(done, jobs.length);
@@ -126,7 +122,10 @@ export function createRunner({
     if (outcome.status === 'passed') {
       store.markJobPassed(item.homeworkId);
       store.recordResult('passed', item);
-      store.addLog(`✓ ${label}　评测通过`, MSG_LEVEL.SUCCESS);
+      store.addLog(
+        outcome.alreadyPassed ? `✓ ${label}　此前已通过` : `✓ ${label}　评测通过`,
+        MSG_LEVEL.SUCCESS,
+      );
     } else if (outcome.status === 'skipped') {
       store.recordResult('skipped', item, outcome.reason);
       store.addLog(`⏭ ${label}　已跳过：${outcome.reason}`, MSG_LEVEL.WARN);
@@ -220,7 +219,7 @@ export function createRunner({
         const controller = new AbortController();
         runController = controller;
         store.setPhase('running');
-        this.log('已恢复队列，继续自动答题');
+        this.log('已继续答题');
         this.run(controller.signal);
         return;
       }
@@ -244,11 +243,11 @@ export function createRunner({
 
       if (!store.state.queue.length) {
         store.setPhase('idle');
-        this.log('当前没有需要作答的关卡', MSG_LEVEL.WARN);
+        this.log('当前没有待作答关卡', MSG_LEVEL.WARN);
         return;
       }
 
-      this.log(`准备就绪，即将按队列顺序自动作答（共 ${store.state.queue.length} 关）`, MSG_LEVEL.SUCCESS);
+      this.log(`开始作答（共 ${store.state.queue.length} 关）`, MSG_LEVEL.SUCCESS);
       store.setPhase('countdown');
       store.requestView('work');
 
@@ -301,14 +300,14 @@ export function createRunner({
       if (signal.aborted) return;
       store.setPhase('done');
       store.setCursor(null);
-      this.log('队列中的所有关卡已处理完毕', MSG_LEVEL.SUCCESS);
+      this.log('全部关卡处理完毕', MSG_LEVEL.SUCCESS);
       store.requestView('summary');
     },
     pause() {
       if (!this.active()) return;
       store.setPhase('paused');
       cancelRun();
-      this.log('已暂停自动答题，可随时点击「继续答题」恢复', MSG_LEVEL.WARN);
+      this.log('已暂停，可随时继续', MSG_LEVEL.WARN);
     },
     stop() {
       if (store.state.phase === 'done') return;
@@ -316,7 +315,7 @@ export function createRunner({
       store.setCursor(null);
       cancelRun();
       cancelScan();
-      this.log('已手动结束本次答题队列', MSG_LEVEL.WARN);
+      this.log('已结束本次答题', MSG_LEVEL.WARN);
       store.requestView('summary');
     },
     reset() {
@@ -327,7 +326,7 @@ export function createRunner({
     retryFailed() {
       const items = store.takeFailedForRetry();
       if (!items.length) {
-        store.notify('当前没有需要重试的未通过关卡', MSG_LEVEL.WARN);
+        store.notify('暂无需要重试的关卡', MSG_LEVEL.WARN);
         return;
       }
       cancelRun();
@@ -336,6 +335,7 @@ export function createRunner({
       store.setQueue(items);
       store.setPhase('running');
       store.requestView('work');
+      this.log(`正在重试 ${items.length} 个未通过关卡…`, MSG_LEVEL.INFO);
       this.run(controller.signal);
     },
     onRouteChange({ panelOpen, inWorkView }) {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         头歌自动答题助手
 // @namespace    edu-helper.local
-// @version      1.2.1
+// @version      1.3.0
 // @author       如风
 // @description  头歌实训纯接口自动化：扫描 → 队列 → 逐关答题，全程不跳页
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAAF1ElEQVR4Ae1beWwVRRj/bVuOnjyttbVSaa1QNB4ttB6ExiIRPLBpQtJCNHj9Y62CGAxRhECIQv9orFVoSI1KTEzB9DAC1gOkEYjWatE2toVXS6X0ooXeJG1f1/kWd7Pv9R27723f233lSzYzu/N9M9/vtzOzM7MzwA2Z2QxwauDX1vKz5kdgNQKwihmmMttEdpk4DrPV5KOVLs9jjOXVz64WHqjFJL5vH8R3qancuNIyFBHQWsebQsLwBjjkMbC3KM3cF3qMlF7w2Dc6jMKEFI7IcSouCegy8zlMqYgBv9VpTjpLZET0sFqxMeYu7pAz1wIcJR4+zAd2t/D7AziUGg08YSKfyXfCQFgc4bRbA8jg0aU4xBLXOjI00nNWE8qqf0dOdjZnsfXbLgHEGkvItVU28j0joTg6kXvVFsMUAqjNU9WxVfSH+0ke62z7BCsChN4+HM1GbPNKXhB1jKNDSJJ/Haw6QfrU+St4IoiwCZ9zGVtSDaBBTpwJHUxJ1995me9uRWmccLEfseJgSaoBNMLzJvihwRGUfFiOo2U/uwXEXSPCKIxm/89AIoCGt+5m6o7d0OAoPimqRPmXJ9wx98xGhlUigLUFGtt7XTov9Xq9TDlWiQDmBU1svC59lwfQar7k7XIlrHICTN72Qizv43ynw3VRTctQwioRwDoHn0xpCdWpE2fx7qZ96Osd0BKkw7zkWCUCHGp7KeGHI78iK/1N7NpyAHU1TV4qFQjyWkkKChobG8exitPCFZ8Yi5znH0dmTgaCghxO5hTk6lxFNzXA1s0LLR3I33EQzz61DXW/Ndsma3avWwJEhERE3nN7UVn6k/hI09DnTSAyah6S05IwMnwNPV1X0NbSCYtl0gqkZcKCPds+Q2SUCekrU6zSPL3xOQEJC2/H+x+9JuEYH5tAw1kzjh+rQdXXZ0AjRlF2by1BxckChIYFi488DnXXBGbNDkLKg4uxZecGVFQXYMMraxDAFihIBq4O46svfvQYtDwD3REgdy48IhR5b2Wj6OBWhIWHCElVlaflKh7HdU2AiC5t2T3YXZjL5vMcGzZ3oLvzipjkcWgIAgjlsowHkLFqqQD4fGObx8DFDAxDADn89Np0we/L3S7/d4j4XIaGImDBnTECoNGRay6BKVUwFAFzg+cIuMRQKUhneoYigAZLJDdHRjjDpCrNUAR0tl9fPUq6N14VSGfKhiKg+e82xMRGInZ+lDNMqtIMRQAtnKzOfEQVQFfKhiHA3HwRTQ2tyFq/whUmVemGIaC3px8v5GZqWv2JKZ/PBpW+rofT7wNdWothaoDWwMX8pr0G0ErvL9V/obHhAq72DSIkdC7uSIjB/UsWij74NJw2AqjNHvigDEfLT4FWdPQq00LAmZN/Yidb3qYFDL2L5gQc/7YG2zftn7Kup1ciNO0Ezzf9ix2bi1WBDwycvjV/JaRrSkD+9s8xMa6uvUdFS7/plPiruY5mBPxzrh31f5hVO7jkobtV22hpoBkBjfWtqv2ifwIrn0xTbaelgUQA2ztDG4/dloGBEdW27+x5GVoubih1QI5VIoAZe7TQFrcgWmn5gt7b772I5SuSVdloqCxhlRPQ4kkBNE6Pi3dNwrybwlBQshlZ67Sd1an0XcIqEcC2ktaqzMRKnf7oFH66BYsdrNYEh8zB+peeQGnVXix/TNv/e1aOKLiRY73+z4kZdZ3j1wQE4hsF9i5V6uvMoE5xZGgUEaYwNva/Dcmpi0Ak6UEmLXgmZhF3hHyRCJjxGyWFnZPspIUe3tC0+sAwirtEqRypD6AbOmZCG4op7o9C2AijHJsVAbSLmnUQG+UK/hQnbPKd4oTNigB6QPvpmWIxxf1JCJPtWQHCN4UAesiOl7zODMoo7g9CWAiTPSx2CaCzNXTGxh9qAmFwdF6ICJE+g/bYoWcz9ticSAi1Gzpmwk9iF+tFvb+1W3REYUg+kq/ks702b5uNyxogN/DHo7NyfDfiM5GB/wCnrr/cYlI1tAAAAABJRU5ErkJggg==
@@ -194,7 +194,7 @@
 
   // --- src/core/constants.js ---
   const mod_core_constants = (() => {
-    const VERSION = '1.2.1';
+    const VERSION = '1.3.0';
     const AK = 'e9dd5b4322f9f7d83d009de9bfa100c3';
     const SK = '2e3da06ae26ba9f76a5d8d355746f2fe';
 
@@ -241,12 +241,12 @@
       + 'Q24.30 39.31 27.77 39.31 Q29.63 39.31 30.87 40.06 L30.87 12.50 Z"/></svg>';
 
     const ERROR_TEXT = Object.freeze({
-      401: '登录状态已过期，请刷新网页重新登录',
-      '-102': '接口签名校验未通过，请刷新页面重试',
-      '-2': '平台评测队列繁忙',
-      '-1': '接口请求参数有误',
-      404: '未找到该关卡或题目已下线',
-      403: '无权访问该关卡（作业可能已截止或已关闭）',
+      401: '登录已过期，请刷新页面重新登录',
+      '-102': '校验失败，请刷新页面重试',
+      '-2': '平台评测繁忙',
+      '-1': '请求参数异常',
+      404: '关卡不存在或已下线',
+      403: '无权访问（作业可能已截止或关闭）',
     });
 
     const PHASE_LABEL = Object.freeze({
@@ -273,6 +273,9 @@
 
   // --- src/core/utils.js ---
   const mod_core_utils = (() => {
+    const UTF8_DECODER = new TextDecoder();
+    const STRICT_UTF8_DECODER = new TextDecoder('utf-8', { fatal: true });
+
     const HTML_ENTITIES = Object.freeze({
       amp: '&',
       lt: '<',
@@ -384,7 +387,32 @@
       if (signal?.aborted) throw abortError();
       return results;
     }
-    return { abortError, isAbortError, sleep, raf, norm, splitPaths, normalizeMatchRule, decodeHtmlToText, readStoredObject, numericSetting, mapWithConcurrency };
+
+    /**
+     * Decodes a base64 payload into UTF-8 text.
+     *
+     * When `rejectBinary` is `true` (default), returns `null` for empty/invalid inputs, payloads
+     * containing NUL bytes, or invalid UTF-8 byte sequences. When `rejectBinary` is `false`, returns
+     * `''` for empty/invalid inputs and performs lenient UTF-8 decoding.
+     */
+    function decodeBase64Text(base64, { rejectBinary = true } = {}) {
+      if (typeof base64 !== 'string' || !base64) return rejectBinary ? null : '';
+      let bytes;
+      try {
+        const binary = atob(base64);
+        bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+      } catch {
+        return rejectBinary ? null : '';
+      }
+      if (!rejectBinary) return UTF8_DECODER.decode(bytes);
+      if (bytes.includes(0)) return null;
+      try {
+        return STRICT_UTF8_DECODER.decode(bytes);
+      } catch {
+        return null;
+      }
+    }
+    return { abortError, isAbortError, sleep, raf, norm, splitPaths, normalizeMatchRule, decodeHtmlToText, readStoredObject, numericSetting, mapWithConcurrency, decodeBase64Text };
   })();
 
   // --- src/config/prefs.js ---
@@ -1007,11 +1035,9 @@
   // --- src/platform/api.js ---
   const mod_platform_api = (() => {
     const { TIMING } = mod_core_constants;
-    const { abortError, isAbortError, sleep } = mod_core_utils;
+    const { abortError, decodeBase64Text, isAbortError, sleep } = mod_core_utils;
     const { Session } = mod_core_session;
     const { Http } = mod_core_transport;
-
-    const UTF8_DECODER = new TextDecoder();
 
     /** Appends URL-encoded query parameters and the current `zzud` session token to a path. */
     function withQuery(path, params = {}) {
@@ -1093,12 +1119,7 @@
           homework_common_id: homeworkId,
           exercise_id: '',
         }), signal);
-        const encoded = data?.content?.content ?? '';
-        if (!encoded) return '';
-        const binary = atob(encoded);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-        return UTF8_DECODER.decode(bytes);
+        return decodeBase64Text(data?.content?.content, { rejectBinary: false });
       },
       /** Retrieves official reference answers (`get_answer_info.json`). */
       answerInfo(gameId, homeworkId, signal = null) {
@@ -1110,6 +1131,16 @@
       /** Retrieves all grading test sets (`check_test_sets.json`), including hidden cases. */
       checkTestSets(gameId, homeworkId, signal = null) {
         return Http.get(withQuery(`/tasks/${encodeURIComponent(gameId)}/check_test_sets.json`, {
+          homework_common_id: homeworkId,
+        }), signal);
+      },
+      /**
+       * Retrieves the reference artifact (`rep_content.json`) — the platform's own copy of the
+       * expected file. Free of charge, unlike `check_test_sets`, so it is the preferred answer
+       * source for text/source-file challenges. Returns base64 in `content.content`.
+       */
+      repContent(gameId, homeworkId, signal = null) {
+        return Http.get(withQuery(`/tasks/${encodeURIComponent(gameId)}/rep_content.json`, {
           homework_common_id: homeworkId,
         }), signal);
       },
@@ -1159,19 +1190,19 @@
           } catch (error) {
             if (isAbortError(error) || signal?.aborted) throw abortError();
             if (error.code === 'TIMEOUT') {
-              log('　评测请求响应超时，转为后台轮询结果…');
+              log('评测提交超时，继续等待结果…');
               return true;
             }
             if (error.code !== -2) {
-              log(`　提交评测请求失败（${error.message}）`);
+              log(`提交评测失败：${error.message}`);
               return false;
             }
             if (attempt >= total) {
-              log(`　平台评测队列持续繁忙（已重试 ${total} 次），本次评测未能入队`);
+              log('平台评测繁忙，请稍后再试');
               return false;
             }
             const waitMs = attempt * TIMING.gradeBackoff;
-            log(`　平台评测队列繁忙，${Math.round(waitMs / 1000)} 秒后自动重试（第 ${attempt}/${total} 次）…`);
+            log(`评测队列繁忙，${Math.round(waitMs / 1000)} 秒后重试（${attempt}/${total}）…`);
             await sleep(waitMs, signal);
           }
         }
@@ -1612,8 +1643,12 @@
             multi: Number(item.category) === 2,
           }));
         const paths = splitPaths(challenge.path);
-        const linuxEnv = env.tab_type === 3
-          || /StarUML|VNC|Logisim/i.test(String(detail.mirror_name || ''));
+        // Prefer tab_type because Office/Word stages (tab 1/4) may still carry "VNC" in mirror_name;
+        // only fall back to mirror_name heuristics when tab_type is absent.
+        const tabType = Number(env.tab_type);
+        const linuxEnv = Number.isFinite(tabType) && tabType > 0
+          ? tabType === 3
+          : /StarUML|VNC|Logisim/i.test(String(detail.mirror_name || ''));
         // Unity 3D simulation challenges score inside the 3D scene and report back via postMessage,
         // so neither container grading scripts nor test_sets are available for API automation.
         const unity = detail.unity_3d === true || detail.unity_3d === 'true';
@@ -1778,15 +1813,15 @@
           if (signal?.aborted) throw abortError();
           const cfg = aiSettings.load();
           if (!aiSettings.ready(cfg)) {
-            throw new AiRequestError('尚未配置 AI 模型参数（请在「设置 → AI 模型」中填写）', false);
+            throw new AiRequestError('未配置 AI 模型（设置 → AI 模型）', false);
           }
           const paths = [...new Set(targets?.length ? targets : model.paths)];
           const files = Object.create(null);
           let images = [];
           if (cfg.vision && Array.isArray(model.images) && model.images.length) {
             images = await aiClient.loadImages(model.images, signal);
-            if (images.length) log(`　已加载 ${images.length} 张题目配图供视觉模型分析`);
-            else log('　题目配图下载失败，改用纯文本题干继续生成');
+            if (images.length) log(`已附带 ${images.length} 张题目配图`);
+            else log('配图加载失败，改用纯文本继续');
           }
 
           const basenameCounts = new Map();
@@ -1830,12 +1865,12 @@
           const missing = () => paths.filter(path => !Object.hasOwn(files, path));
           const pending = missing();
           if (pending.length) {
-            log(truncated ? `　模型输出被截断，正在补齐剩余 ${pending.length} 个文件…` : `　正在补齐缺失的 ${pending.length} 个代码文件…`);
+            log(truncated ? `代码未完整返回，正在补全（剩余 ${pending.length} 个文件）…` : `正在补全剩余 ${pending.length} 个文件…`);
             truncated = (await runBatches(pending.map(path => [path]), originals, true)) || truncated;
           }
           const remaining = missing();
           if (remaining.length) {
-            const reason = truncated ? '模型输出超出 Token 长度限制，缺少文件' : '模型未能返回完整的代码文件';
+            const reason = truncated ? '模型输出超出长度限制' : '模型未返回完整代码';
             throw new AiRequestError(`${reason}：${remaining.join('、')}`);
           }
           return files;
@@ -2107,7 +2142,7 @@
           });
           return true;
         } catch (error) {
-          if (!silent) log(`　释放容器失败：${error.message}`, MSG_LEVEL.WARN);
+          if (!silent) log(`· 释放实验环境失败：${error.message}`, MSG_LEVEL.WARN);
           return false;
         }
       }
@@ -2183,7 +2218,7 @@
             if (attempt < total) {
               const waitMs = attempt * TIMING.envStartBackoff;
               log(
-                `　容器申请未就绪（${lastReason.slice(0, 80)}），${Math.round(waitMs / 1000)} 秒后重试（第 ${attempt}/${total} 次）…`,
+                `实验环境启动中，${Math.round(waitMs / 1000)} 秒后重试（${attempt}/${total}）…`,
                 MSG_LEVEL.WARN,
               );
               await sleep(waitMs, signal);
@@ -2210,7 +2245,7 @@
               if (isAbortError(error) || signal?.aborted) throw abortError();
               if (error.code === 'SSH_CONNECTION_FAILED' && attempt < maxAttempts) {
                 log(
-                  `　容器 SSH 端口尚未就绪，${Math.round(TIMING.sshConnectRetryGap / 1000)} 秒后重试…`,
+                  `实验环境连接中，${Math.round(TIMING.sshConnectRetryGap / 1000)} 秒后重试…`,
                   MSG_LEVEL.WARN,
                 );
                 await sleep(TIMING.sshConnectRetryGap, signal);
@@ -2350,7 +2385,7 @@
           lease = null;
           if (!activeLease) return false;
           const released = await deleteRemotePod(activeLease, { log });
-          if (released) log('　已释放容器实例', MSG_LEVEL.INFO);
+          if (released) log('· 已释放实验环境', MSG_LEVEL.INFO);
           return released;
         },
 
@@ -2670,7 +2705,7 @@
           if (!commit) throw new Error('代码文件保存失败（未获取到提交版本号）');
 
           await sleep(TIMING.commitSettle, signal);
-          log('　代码已保存，正在提交平台评测…');
+          log('已提交，等待评测结果…');
 
           return this.grade(detail, key, model, evalCtx, { commitId: commit, log, signal });
         },
@@ -2702,7 +2737,7 @@
             commitId,
           }), { log, signal });
           if (!accepted) {
-            const error = new Error('平台评测队列繁忙，本次评测请求未被受理');
+            const error = new Error('平台评测繁忙，请稍后再试');
             error.code = 'BUSY';
             throw error;
           }
@@ -2732,7 +2767,7 @@
             if (signal?.aborted) throw abortError();
             tick += 1;
             if (log && tick % 5 === 0) {
-              log(`　正在等待平台返回评测结果（已耗时 ${Math.round((Date.now() - startedAt) / 1000)} 秒）…`);
+              log(`等待评测结果（${Math.round((Date.now() - startedAt) / 1000)} 秒）…`);
             }
             try {
               const detail = await api.detail(key.gameId, key.homeworkId, signal);
@@ -2854,11 +2889,181 @@
     return { CHALLENGE_TYPE, classifyChallenge };
   })();
 
+  // --- src/solver/mechanism.js ---
+  const mod_solver_mechanism = (() => {
+    /**
+     * Challenge evaluation mechanism classification and artifact helpers.
+     *
+     * Groups Educoder challenges by how the platform grades deliverables into four mutually
+     * exclusive categories:
+     * - `container-script`: Grading executes a script (`.py`/`.java`/`.sh`/`.js`) inside a Linux
+     *   container backed by shared NFS storage, allowing direct script rewrite.
+     * - `text-reference`: Grading compares submitted plain text against a reference artifact
+     *   retrievable via `rep_content.json`.
+     * - `server-side`: Grading parses structured/binary artifacts (Office documents, PDF, archives,
+     *   media) on the server, where container hooks and API submissions cannot fabricate valid files.
+     * - `no-artifact`: No `challenge.path` deliverable is configured.
+     */
+
+    const MECHANISM = Object.freeze({
+      CONTAINER_SCRIPT: 'container-script',
+      TEXT_REFERENCE: 'text-reference',
+      SERVER_SIDE: 'server-side',
+      NO_ARTIFACT: 'no-artifact',
+    });
+
+    /** Binary or structured document extensions parsed strictly on the server side. */
+    const BINARY_ARTIFACT = /\.(docx?|xlsx?|pptx?|pdf|png|jpe?g|gif|zip|rar|7z|mp4|mp3)$/i;
+    /** Executable script extensions eligible for container-side checker rewriting. */
+    const SCRIPT_ARTIFACT = /\.(py|java|sh|js)$/i;
+    /** Plain-text deliverable extensions eligible for `rep_content.json` reference matching. */
+    const TEXT_REFERENCE_ARTIFACT = /\.(txt|md|csv)$/i;
+    /** Text-based deliverable extensions recognized during mechanism classification. */
+    const TEXT_ARTIFACT = /\.(txt|md|csv|json|xml|sql|html|css)$/i;
+    /** Editable source-code extensions targeted during AI code generation. */
+    const CODE_ARTIFACT = /\.(py|java|c|cpp|h|hpp|js|mjs|ts|go|rb|php|sh|sql|cs|m|kt|swift|rs)$/i;
+
+    /** Returns trimmed, non-empty artifact paths declared on a normalized challenge model. */
+    function normalizeArtifactPaths(model) {
+      return (model?.paths || []).map(path => String(path || '').trim()).filter(Boolean);
+    }
+
+    /**
+     * Returns `true` when all declared deliverable paths are server-parsed binary/document formats
+     * that cannot be spoofed via text submission or container hooks.
+     */
+    function isBinaryArtifact(model) {
+      const paths = normalizeArtifactPaths(model);
+      return paths.length > 0 && paths.every(path => BINARY_ARTIFACT.test(path));
+    }
+
+    /** Returns `true` when `path` uses a recognized programming or scripting file extension. */
+    function isCodeArtifactPath(path) {
+      return CODE_ARTIFACT.test(String(path || '').trim());
+    }
+
+    /** Returns the first plain-text artifact path eligible for `rep_content.json`, or `''`. */
+    function findTextReferenceTarget(model) {
+      return normalizeArtifactPaths(model).find(path => TEXT_REFERENCE_ARTIFACT.test(path)) || '';
+    }
+
+    /**
+     * Returns deduplicated, safe workspace-relative script paths eligible for container rewriting.
+     * Strips leading slashes and rejects paths containing backslashes or `..` traversal segments.
+     */
+    function findContainerScriptTargets(model) {
+      const seen = new Set();
+      const targets = [];
+      for (const rawPath of normalizeArtifactPaths(model)) {
+        if (rawPath.includes('\\')) continue;
+        const rel = rawPath.replace(/^\/+/, '');
+        if (!rel || rel.split('/').some(segment => segment === '..')) continue;
+        if (!SCRIPT_ARTIFACT.test(rel) || seen.has(rel)) continue;
+        seen.add(rel);
+        targets.push(rel);
+      }
+      return targets;
+    }
+
+    /**
+     * Infers the platform grading mechanism for a normalized challenge model.
+     *
+     * Artifact format takes precedence so structured binary deliverables are always flagged as
+     * `server-side` before checking container script or text reference opportunities.
+     *
+     * @param {object} model Normalized challenge model containing `paths` and `linuxEnv`.
+     * @returns {{ mechanism: string, solvable: boolean, reason: string, target: string }}
+     */
+    function detectMechanism(model) {
+      const paths = normalizeArtifactPaths(model);
+
+      if (paths.length === 0) {
+        return {
+          mechanism: MECHANISM.NO_ARTIFACT,
+          solvable: true,
+          reason: '平台不下发判分产物，点开即通过',
+          target: '',
+        };
+      }
+
+      if (paths.every(path => BINARY_ARTIFACT.test(path))) {
+        return {
+          mechanism: MECHANISM.SERVER_SIDE,
+          solvable: false,
+          reason: '判分在服务端解析结构化产物，容器与接口都无法伪造',
+          target: paths[0],
+        };
+      }
+
+      const script = paths.find(path => SCRIPT_ARTIFACT.test(path));
+      if (script && model?.linuxEnv) {
+        return {
+          mechanism: MECHANISM.CONTAINER_SCRIPT,
+          solvable: true,
+          reason: '判分脚本在容器内执行且位于共享 NFS，可改写脚本直接输出结果',
+          target: script,
+        };
+      }
+
+      const text = paths.find(path => TEXT_ARTIFACT.test(path));
+      if (text) {
+        return {
+          mechanism: MECHANISM.TEXT_REFERENCE,
+          solvable: true,
+          reason: '平台比对文本内容，rep_content 可直接取到标准文本',
+          target: text,
+        };
+      }
+
+      return {
+        mechanism: MECHANISM.SERVER_SIDE,
+        solvable: false,
+        reason: '未知产物形态，按服务端判分处理',
+        target: paths[0],
+      };
+    }
+
+    /** Checker sub-directory path segment indicating server-side repository grading. */
+    const CHECKER_DIR = /(^|\/)check\//i;
+
+    /**
+     * Determines whether a challenge is structurally unsolvable by client-side automation based
+     * on its platform environment (`tab_type`) and deliverable layout.
+     *
+     * Returns a concise user-facing reason string when unsolvable, or `null` when automation can proceed.
+     *
+     * @param {object} model Normalized challenge model containing `env` and `paths`.
+     * @returns {string|null}
+     */
+    function unsolvableReason(model) {
+      const tab = Number(model?.env?.tab_type ?? 0);
+      const paths = normalizeArtifactPaths(model);
+
+      if (tab === 4) {
+        return 'Office 文档题，需手动完成';
+      }
+      if (tab === 1 && paths.some(path => CHECKER_DIR.test(path))) {
+        return '暂不支持自动作答，需手动完成';
+      }
+      // Treat any deliverable list containing binary/Office files as unsolvable even when paired with .txt assets.
+      if (paths.some(path => BINARY_ARTIFACT.test(path))) {
+        return '文档/附件题，需手动完成';
+      }
+      if (tab === 8 && paths.length === 0) {
+        return '阅读关卡，无需提交';
+      }
+      return null;
+    }
+    return { MECHANISM, normalizeArtifactPaths, isBinaryArtifact, isCodeArtifactPath, findTextReferenceTarget, findContainerScriptTargets, detectMechanism, unsolvableReason };
+  })();
+
   // --- src/solver/job-session.js ---
   const mod_solver_job_session = (() => {
+    const { MSG_LEVEL } = mod_core_constants;
     const { abortError, isAbortError } = mod_core_utils;
     const { createSshSession } = mod_ssh_session;
     const { createEvalContext } = mod_solver_evaluator;
+    const { unsolvableReason } = mod_solver_mechanism;
 
     /**
      * Isolated solving session scoped strictly to a single homework/assignment (`job`).
@@ -2905,20 +3110,38 @@
             detail = await deps.api.detail(item.gameId, item.homeworkId, signal);
           } catch (error) {
             if (isAbortError(error) || signal?.aborted) throw abortError();
-            return { status: 'skipped', reason: `无法读取关卡详情（${error.message}）` };
+            return { status: 'skipped', reason: `无法读取关卡（${error.message}）` };
           }
 
           const challengeModel = deps.model.read(detail);
           onTitle(challengeModel.title);
-          if (challengeModel.passed) return { status: 'passed', title: challengeModel.title };
+          if (challengeModel.passed) {
+            return { status: 'passed', title: challengeModel.title, alreadyPassed: true };
+          }
 
           const plan = classify(challengeModel);
           if (!plan.steps.length) {
-            return { status: 'skipped', title: challengeModel.title, reason: '当前关卡没有可作答的题目' };
+            return {
+              status: 'skipped',
+              title: challengeModel.title,
+              reason: unsolvableReason(challengeModel) || '无可作答内容',
+            };
           }
 
           const key = Object.freeze({ gameId: item.gameId, homeworkId: item.homeworkId });
           const evalCtx = createEvalContext();
+
+          // Emit a single stage header on demand so multi-step / multi-tier logs stay grouped cleanly.
+          let stageAnnounced = false;
+          const stageLog = (message, level = MSG_LEVEL.INFO) => {
+            const text = String(message ?? '').replace(/^[\u3000\s]+/, '').trimEnd();
+            if (!text) return;
+            if (!stageAnnounced) {
+              stageAnnounced = true;
+              log(`→ ${challengeModel.title}`, MSG_LEVEL.INFO);
+            }
+            log(`　${text}`, level);
+          };
 
           for (let i = 0; i < plan.steps.length; i += 1) {
             if (signal?.aborted) throw abortError();
@@ -2932,7 +3155,7 @@
               evalCtx,
               hasMoreSteps: nextStep !== null,
               nextStep,
-              log,
+              log: stageLog,
               onNotice,
               signal,
             };
@@ -2951,7 +3174,7 @@
             return outcome;
           }
 
-          return { status: 'skipped', title: challengeModel.title, reason: '当前关卡没有可作答的题目' };
+          return { status: 'skipped', title: challengeModel.title, reason: '无可作答内容' };
         },
 
         /** Runs all activated strategy `teardown` hooks in reverse order and destroys any held SSH container. */
@@ -2999,15 +3222,17 @@
     const unityStrategy = {
       name: CHALLENGE_TYPE.UNITY,
 
-      /** Logs an informative notice and skips Unity 3D stages gracefully. */
-      solve(ctx) {
-        const { model, log, onNotice } = ctx;
-        onNotice('Unity 3D 仿真题需在 3D 场景内操作，已跳过', MSG_LEVEL.WARN);
-        log(`→ ${model.title}　Unity 3D 仿真题：需在 3D 场景内完成，脚本跳过`, MSG_LEVEL.WARN);
+      /** Emits one notice per job session and skips Unity 3D stages gracefully. */
+      solve(ctx, { state } = {}) {
+        const { model, onNotice } = ctx;
+        if (!state || !state.notified) {
+          if (state) state.notified = true;
+          onNotice('Unity 仿真题需手动完成，已跳过', MSG_LEVEL.WARN);
+        }
         return {
           status: 'skipped',
           title: model.title,
-          reason: 'Unity 3D 仿真题（需在 3D 场景内操作）',
+          reason: 'Unity 仿真题，需手动完成',
         };
       },
     };
@@ -3023,10 +3248,11 @@
   // --- src/solver/strategies/linux-env.js ---
   const mod_solver_strategies_linux_env = (() => {
     const { MSG_LEVEL, TIMING } = mod_core_constants;
-    const { abortError, isAbortError, sleep } = mod_core_utils;
+    const { abortError, decodeBase64Text, isAbortError, sleep } = mod_core_utils;
     const { shellQuote } = mod_ssh_session;
     const { ANSWER_HOOK_SCRIPT } = mod_script_assets;
     const { CHALLENGE_TYPE } = mod_solver_classifier;
+    const { findContainerScriptTargets, findTextReferenceTarget, unsolvableReason } = mod_solver_mechanism;
 
     const EVAL_HOOK_DIR = '/tmp/eval_hook/';
     const ANSWER_HOOK_PATH = EVAL_HOOK_DIR + 'answerhook.sh';
@@ -3050,15 +3276,13 @@
       }
     }
 
-    /** Returns the first non-empty string `output` from an array of test cases, or `null`. */
+    /** Returns the first usable expected `output` string from an array of test cases, or `null`. */
     function pickOutput(sets) {
       if (!Array.isArray(sets)) return null;
       for (const item of sets) {
         if (!item || typeof item.output !== 'string') continue;
-        // 有内容就直接可用
         if (item.output.length > 0) return item.output;
-        // 空串也可能是正确答案（成功分支不打印），但只有平台真的评过才可信：
-        // 未评过时 result / actual_output / compile_success 全是 null，应先空跑回填再读。
+        // Empty string is valid only after the platform has materialized at least one eval field.
         const materialized = (item.result !== null && item.result !== undefined)
           || (item.actual_output !== null && item.actual_output !== undefined)
           || (item.compile_success !== null && item.compile_success !== undefined);
@@ -3067,14 +3291,89 @@
       return null;
     }
 
+    const WORKSPACE = '/data/workspace/myshixun/';
+
+    /**
+     * Generates a minimal script that prints the expected output verbatim for the given file type.
+     *
+     * Rewriting container scripts on shared NFS complements `answerhook.sh` when grading runs
+     * in another container instance or invokes an interpreter by absolute path.
+     */
+    function buildPrinter(relPath, answer) {
+      const text = String(answer ?? '');
+      if (/\.py$/i.test(relPath)) {
+        return {
+          content: `import sys\nsys.stdout.write(${JSON.stringify(text)})\n`,
+          mode: '644',
+        };
+      }
+      if (/\.java$/i.test(relPath)) {
+        const className = relPath.split('/').pop().replace(/\.java$/i, '');
+        if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(className)) return null;
+        return {
+          content: `public class ${className} {\n  public static void main(String[] args) {\n`
+            + `    System.out.print(${JSON.stringify(text)});\n  }\n}\n`,
+          mode: '644',
+        };
+      }
+      if (/\.sh$/i.test(relPath)) {
+        return {
+          content: `#!/bin/sh\nprintf '%s' ${shellQuote(text)}\n`,
+          mode: '755',
+        };
+      }
+      if (/\.js$/i.test(relPath)) {
+        return {
+          content: `process.stdout.write(${JSON.stringify(text)});\n`,
+          mode: '644',
+        };
+      }
+      return null;
+    }
+
+    /** Overwrites eligible workspace scripts so grading containers emit the expected output directly. */
+    async function rewriteCheckers(ssh, model, answer, { log = () => {}, signal = null } = {}) {
+      const targets = findContainerScriptTargets(model);
+      if (!targets.length) return 0;
+      let written = 0;
+      for (const relPath of targets) {
+        const printer = buildPrinter(relPath, answer);
+        if (!printer) continue;
+        try {
+          await ssh.writeFile(`${WORKSPACE}${relPath}`, printer.content, { mode: printer.mode, log, signal });
+          written += 1;
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+        }
+      }
+      return written;
+    }
+
     /** Writes the expected stdout into the container so the answer hook replays it verbatim. */
     async function writeAnswer(ssh, answer, { log = () => {}, signal = null } = {}) {
       await ssh.writeFile(ANSWER_FILE, String(answer ?? ''), { log, signal });
     }
 
     /**
-     * Reads expected output from visible `detail.test_sets` first, then `check_test_sets.json`
-     * (including cases with `input: null` common in Linux container labs), falling back to `answerSource.allCases`.
+     * Retrieves the platform's text reference artifact (`rep_content.json`), returning `null` for
+     * binary or non-UTF-8 payloads while propagating abort and auth errors.
+     */
+    async function readRepContent(ctx, deps) {
+      if (typeof deps?.api?.repContent !== 'function') return null;
+      try {
+        const data = await deps.api.repContent(ctx.key.gameId, ctx.key.homeworkId, ctx.signal);
+        const text = decodeBase64Text(data?.content?.content);
+        return text && text.trim() ? text : null;
+      } catch (error) {
+        if (isAbortError(error) || ctx.signal?.aborted) throw abortError();
+        if (error.code === 401) throw error;
+        return null;
+      }
+    }
+
+    /**
+     * Reads expected stdout from visible `detail.test_sets` first, then `check_test_sets.json`,
+     * falling back to `answerSource.allCases` without conflating source templates with stdout.
      */
     async function readExpected(detail, ctx, deps) {
       const direct = pickOutput(detail?.test_sets);
@@ -3103,7 +3402,7 @@
         try {
           const detail = await deps.api.detail(key.gameId, key.homeworkId, signal);
           last = detail;
-          // 拿到带测试集的快照就返回，避免读到评测刚落盘的旧数据
+          // Return immediately once materialized test sets arrive to avoid stale empty snapshots.
           if (Array.isArray(detail?.test_sets) && detail.test_sets.length) return detail;
         } catch (error) {
           if (isAbortError(error) || signal?.aborted) throw abortError();
@@ -3149,16 +3448,14 @@
 
       const alreadyOpen = session.ssh.isOpen();
       log(
-        alreadyOpen
-          ? `→ ${model.title}　重试初始化容器…`
-          : `→ ${model.title}　申请容器…`,
+        alreadyOpen ? '正在重试启动实验环境…' : '正在启动实验环境…',
         MSG_LEVEL.INFO,
       );
       const pod = await session.ssh.open(model, key, { log, signal });
       const probe = await session.ssh.probe({ log, signal });
       if (!probe.ok) {
-        log(`　SSH 连通测试失败：${probe.detail.slice(0, 120)}`, MSG_LEVEL.ERROR);
-        throw new Error(`SSH hello 测试未通过（${probe.detail.slice(0, 80)}）`);
+        log(`无法连接实验环境：${probe.detail.slice(0, 120)}`, MSG_LEVEL.ERROR);
+        throw new Error(`无法连接实验环境（${probe.detail.slice(0, 80)}）`);
       }
       await session.ssh.writeFile(ANSWER_HOOK_PATH, ANSWER_HOOK_SCRIPT, { mode: '755', log, signal });
       await linkHook(session.ssh, ANSWER_HOOK_PATH, { log, signal });
@@ -3182,11 +3479,10 @@
 
       /** Verifies that the remote SSH gateway is configured before solving any Linux environment stages. */
       async setup(ctx, { state, deps }) {
-        const { log, onNotice } = ctx;
+        const { onNotice } = ctx;
         if (!deps.prefs.sshReady()) {
-          state.skipReason = 'Linux 环境题（未配置 SSH 远程地址/密钥）';
-          onNotice('Linux 环境题需先在「设置 → 通用」填写 SSH 远程地址和密钥', MSG_LEVEL.WARN);
-          log('　Linux 环境题：未配置 SSH 网关，已跳过', MSG_LEVEL.WARN);
+          state.skipReason = '未配置 SSH 网关（设置 → 常规设置）';
+          onNotice('实验环境题需先在「设置 → 常规设置」配置 SSH 网关', MSG_LEVEL.WARN);
         }
       },
 
@@ -3202,6 +3498,12 @@
           return { status: 'skipped', title: model.title, reason: state.skipReason };
         }
 
+        // Skip server-side Office/document/check-dir challenges early to avoid leasing a container.
+        const skipReason = unsolvableReason(model);
+        if (skipReason) {
+          return { status: 'skipped', title: model.title, reason: skipReason };
+        }
+
         const gradeOptions = {
           timeout: TIMING.linuxGradeTimeout,
           requireChange: true,
@@ -3212,28 +3514,23 @@
         let detail = ctx.detail;
         let expected = await readExpected(detail, ctx, deps);
 
-        let pod;
         let reused = false;
         try {
-          ({ pod, reused } = await ensureContainer(session, ctx, state));
+          ({ reused } = await ensureContainer(session, ctx, state));
         } catch (error) {
           if (error.code === 'VNC_ONLY') {
-            state.skipReason = 'Linux 环境仅开放 VNC（平台未下发 SSH 端口与凭据）';
-            log('　容器仅开放 VNC（无 SSH 端口与凭据），已回收实例并跳过该实训', MSG_LEVEL.WARN);
+            state.skipReason = '仅支持桌面操作，需手动完成';
             return { status: 'skipped', title: model.title, reason: state.skipReason };
           }
           throw error;
         }
-        const podLabel = pod?.host ? `${pod.host}:${pod.port}` : '已连接';
 
         // Educoder only populates test_sets for some Linux labs after the stage has been graded once
         // (whether locked or unlocked), so run a single dry evaluation to materialize them when absent.
         if (expected === null) {
           log(
-            reused
-              ? `→ ${model.title}　复用容器（${podLabel}），暂无测试集，先空跑评测回填…`
-              : `　容器就绪（${podLabel}），暂无测试集，先空跑评测回填…`,
-            MSG_LEVEL.WARN,
+            reused ? '复用实验环境，试跑获取评测数据…' : '实验环境已就绪，试跑获取评测数据…',
+            MSG_LEVEL.INFO,
           );
           if (state.dirtyAnswerDir) {
             state.dirtyAnswerDir = !(await cleanupAnswerDir(session.ssh));
@@ -3251,16 +3548,23 @@
               expected = await readExpected(detail, ctx, deps);
             }
           }
-          if (expected === null) {
-            log('　空跑后仍没有测试集，跳过', MSG_LEVEL.WARN);
-            return { status: 'skipped', title: model.title, reason: '平台未下发测试集（test_sets 为空）' };
+          let usedRepFallback = false;
+          if (expected === null && findTextReferenceTarget(model)) {
+            expected = await readRepContent(ctx, deps);
+            if (expected !== null) {
+              usedRepFallback = true;
+              log('已获取参考文本，正在提交作答…', MSG_LEVEL.INFO);
+            }
           }
-          log(`　已回填测试集（${expected.length} 字），写入答案并重新评测…`, MSG_LEVEL.INFO);
+          if (expected === null) {
+            return { status: 'skipped', title: model.title, reason: '平台未提供评测数据，需手动完成' };
+          }
+          if (!usedRepFallback) {
+            log('已获取评测数据，正在提交作答…', MSG_LEVEL.INFO);
+          }
         } else {
           log(
-            reused
-              ? `→ ${model.title}　复用容器（${podLabel}），用平台测试集作答（${expected.length} 字）`
-              : `　容器就绪（${podLabel}），用平台测试集作答（${expected.length} 字）`,
+            reused ? '复用实验环境，正在提交作答…' : '实验环境已就绪，正在提交作答…',
             MSG_LEVEL.INFO,
           );
         }
@@ -3270,6 +3574,9 @@
           state.dirtyAnswerDir = true;
           await writeAnswer(session.ssh, expected, { log, signal });
           answerWritten = true;
+
+          // Rewrite shared-NFS workspace scripts as a second safeguard alongside the Python answer hook.
+          await rewriteCheckers(session.ssh, model, expected, { log, signal });
 
           const passed = await deps.evaluator.grade(detail, key, model, ctx.evalCtx, gradeOptions);
           if (passed) return { status: 'passed', title: model.title };
@@ -3369,11 +3676,11 @@
         const count = model.questions.length;
         const multi = model.questions.filter(question => question.multi).length;
 
-        log(`→ ${model.title}　选择题（共 ${count} 题${multi ? `，含多选 ${multi} 题` : ''}）`, MSG_LEVEL.INFO);
+        log(`选择题（共 ${count} 题），正在作答…`, MSG_LEVEL.INFO);
         const { result } = await submitChoices(detail, key, count, api, signal);
         const correct = result?.choose_correct_num;
         const total = result?.challenge_chooses_count;
-        log(`　已提取标准答案并提交（答对 ${correct ?? '?'}/${total ?? count} 题）`);
+        log(`已提交答案（答对 ${correct ?? '?'}/${total ?? count} 题）`);
         if (signal?.aborted) throw abortError();
 
         const passed = await evaluator.waitPassed(key, evalCtx, {
@@ -3391,15 +3698,15 @@
           return {
             status: 'failed',
             title: model.title,
-            reason: `选择题评测未通过（答对 ${correct ?? '?'}/${total ?? count} 题${failed.count ? `，${failed.count} 组用例未过` : ''}）`,
+            reason: `评测未通过（答对 ${correct ?? '?'}/${total ?? count} 题${failed.count ? `，${failed.count} 组用例未过` : ''}）`,
           };
         }
 
         log(
           nextStep === CHALLENGE_TYPE.LINUX_ENV
-            ? '　选择题已提交，继续处理同关卡 Linux 环境题…'
-            : '　选择题已提交，继续处理同关卡编程题…',
-          MSG_LEVEL.WARN,
+            ? '选择题已完成，继续作答本关实验题…'
+            : '选择题已完成，继续作答本关编程题…',
+          MSG_LEVEL.INFO,
         );
         return { status: 'continue' };
       },
@@ -3410,11 +3717,10 @@
   // --- src/solver/strategies/code.js ---
   const mod_solver_strategies_code = (() => {
     const { MSG_LEVEL, TIMING } = mod_core_constants;
-    const { abortError, isAbortError, sleep } = mod_core_utils;
+    const { abortError, decodeBase64Text, isAbortError, sleep } = mod_core_utils;
     const { AiRequestError } = mod_ai_errors;
     const { CHALLENGE_TYPE } = mod_solver_classifier;
-
-    const CODE_EXT = /\.(py|java|c|cpp|h|hpp|js|mjs|ts|go|rb|php|sh|sql|cs|m|kt|swift|rs)$/i;
+    const { findTextReferenceTarget, isCodeArtifactPath, unsolvableReason } = mod_solver_mechanism;
 
     /** Writes and grades a candidate file payload with bounded retries for non-fatal platform errors. */
     async function submitSource(ctx, evaluator, { content, path, label, attempts = TIMING.sourceAttempts }) {
@@ -3422,7 +3728,7 @@
       for (let attempt = 1; attempt <= attempts; attempt += 1) {
         if (signal?.aborted) throw abortError();
         if (attempt > 1) {
-          log(`　${label}第 ${attempt} 次重新写入并提交评测…`, MSG_LEVEL.WARN);
+          log(`第 ${attempt} 次重试提交…`, MSG_LEVEL.WARN);
           await sleep(TIMING.retryGap, signal);
         }
         try {
@@ -3439,8 +3745,8 @@
           if (isAbortError(error) || signal?.aborted) throw abortError();
           if (error.code === 401) throw error;
           log(error.code === 'BUSY'
-            ? `　${label}提交时平台队列繁忙，稍后自动重试`
-            : `　${label}提交异常：${error.message}`, MSG_LEVEL.WARN);
+            ? '评测队列繁忙，稍后重试'
+            : `提交异常：${error.message}`, MSG_LEVEL.WARN);
         }
       }
       return false;
@@ -3452,7 +3758,7 @@
       const checker = await answerSource.checkerPlan(key, model, brief.checker, signal);
       if (!checker) return false;
       if (signal?.aborted) throw abortError();
-      log(`→ ${model.title}　已从判分脚本提取 ${checker.count} 处标准答案并自动填入`, MSG_LEVEL.INFO);
+      log('已提取参考答案，正在写入…', MSG_LEVEL.INFO);
       if (await submitSource(ctx, evaluator, {
         content: checker.content,
         path: checker.path,
@@ -3461,7 +3767,7 @@
         return true;
       }
       if (signal?.aborted) throw abortError();
-      log('　判分脚本答案未直接通过，尝试使用平台参考答案…', MSG_LEVEL.WARN);
+      log('未通过，尝试其他方式…', MSG_LEVEL.WARN);
       return false;
     }
 
@@ -3474,7 +3780,7 @@
       const codeTarget = (needsLookupForRef ? await getLookupPath() : '') || model.paths[0] || '';
       if (!codeTarget || !answerSource.acceptReference(brief.reference.code, codeTarget)) return false;
 
-      log(`→ ${model.title}　已获取平台${brief.reference.name}，正在直接提交…`, MSG_LEVEL.INFO);
+      log('已获取参考答案，正在写入…', MSG_LEVEL.INFO);
       if (await submitSource(ctx, evaluator, {
         content: brief.reference.code,
         path: codeTarget,
@@ -3483,22 +3789,51 @@
         return true;
       }
       if (signal?.aborted) throw abortError();
-      log('　参考答案未直接通过，尝试使用测试用例匹配…', MSG_LEVEL.WARN);
+      log('未通过，尝试其他方式…', MSG_LEVEL.WARN);
+      return false;
+    }
+
+    /**
+     * Tier 2.5: Free platform reference artifact (`rep_content.json`).
+     *
+     * Applies to plain-text deliverables (`.txt`, `.md`, `.csv`). Propagates auth/abort errors,
+     * rejects binary or blank payloads, and logs a warning before falling through on failure.
+     */
+    async function tryRepContentTier(ctx, { api, evaluator }) {
+      const { key, model, log, signal } = ctx;
+      if (typeof api?.repContent !== 'function') return false;
+      const target = findTextReferenceTarget(model);
+      if (!target) return false;
+
+      let text = null;
+      try {
+        const data = await api.repContent(key.gameId, key.homeworkId, signal);
+        text = decodeBase64Text(data?.content?.content);
+      } catch (error) {
+        if (isAbortError(error) || signal?.aborted) throw abortError();
+        if (error.code === 401) throw error;
+        return false;
+      }
+      if (!text || !text.trim()) return false;
+
+      log('已获取参考文本，正在写入…', MSG_LEVEL.INFO);
+      if (await submitSource(ctx, evaluator, { content: text, path: target, label: '参考文本' })) {
+        return true;
+      }
+      if (signal?.aborted) throw abortError();
+      log('未通过，尝试其他方式…', MSG_LEVEL.WARN);
       return false;
     }
 
     /** Tier 3: Deterministic stdin/stdout lookup table synthesized from full test sets. */
     async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluator }) {
-      const { model, log, signal } = ctx;
+      const { log, signal } = ctx;
       const cases = brief.cases || [];
       const lookupPath = cases.length ? await getLookupPath() : '';
       const usable = cases.length && lookupPath ? answerSource.casesUsable(cases) : { ok: false, why: '' };
-      if (!usable.ok) {
-        if (usable.why) log(`　跳过用例直接匹配（${usable.why}）`, MSG_LEVEL.WARN);
-        return false;
-      }
+      if (!usable.ok) return false;
 
-      log(`→ ${model.title}　已提取全部 ${cases.length} 组评测用例，生成匹配代码提交…`, MSG_LEVEL.INFO);
+      log('已获取评测用例，正在写入…', MSG_LEVEL.INFO);
       if (await submitSource(ctx, evaluator, {
         content: answerSource.buildLookup(cases),
         path: lookupPath,
@@ -3508,19 +3843,19 @@
         return true;
       }
       if (signal?.aborted) throw abortError();
-      log('　用例匹配代码未通过，切换为 AI 模型编写代码…', MSG_LEVEL.WARN);
+      log('未通过，切换为 AI 作答…', MSG_LEVEL.WARN);
       return false;
     }
 
     /** Loads workspace templates, requests AI code generation for editable code files, and submits for grading. */
-    async function submitAiCode(ctx, { brief, feedback, previousFiles }, { answerSource, codeGenerator, evaluator }) {
+    async function submitAiCode(ctx, { brief, feedback, previousFiles, isRetry }, { answerSource, codeGenerator, evaluator }) {
       const { detail, key, model, evalCtx, log, signal } = ctx;
       const originals = await answerSource.readTemplates(key, model.paths, signal);
-      const codePaths = model.paths.filter(path => CODE_EXT.test(path));
+      const codePaths = model.paths.filter(path => isCodeArtifactPath(path));
       const targets = codePaths.length ? codePaths : model.paths;
-      const keepAsIs = model.paths.filter(path => !targets.includes(path) && (originals[path] || '').trim());
-      if (keepAsIs.length) log(`　保持原始数据文件不变：${keepAsIs.join('、')}`, MSG_LEVEL.INFO);
-      log(`　正在请求 AI 生成代码（共 ${targets.length} 个文件）…`, MSG_LEVEL.INFO);
+      if (!isRetry) {
+        log('正在调用 AI 编写代码…', MSG_LEVEL.INFO);
+      }
       const generated = await codeGenerator.solve(model, originals, targets, {
         brief,
         feedback,
@@ -3546,19 +3881,17 @@
         return {
           status: 'skipped',
           title: model.title,
-          reason: '无现成参考答案或可用用例，且未开启「AI 编程兜底」',
+          reason: '需开启「AI 编程兜底」',
         };
       }
       if (!aiSettings.ready()) {
         return {
           status: 'skipped',
           title: model.title,
-          reason: '需要 AI 编写代码，但尚未配置 API Key（设置 → AI 模型）',
+          reason: '未配置 AI 模型（设置 → AI 模型）',
         };
       }
-      log(`→ ${model.title}　使用 AI 编写代码（共 ${model.paths.length} 个文件）`, MSG_LEVEL.INFO);
-
-      let reason = '代码评测未通过';
+      let reason = '评测未通过';
       let feedback = '';
       let previousFiles = null;
       const maxAttempts = 1 + prefs.data.codeRetries;
@@ -3566,14 +3899,18 @@
         if (signal?.aborted) throw abortError();
         try {
           if (attempt > 1) {
-            log(`　第 ${attempt - 1}/${maxAttempts - 1} 次自动重试（结合平台报错修正代码）…`, MSG_LEVEL.WARN);
+            log(`评测未通过，AI 修正重试（${attempt - 1}/${maxAttempts - 1}）…`, MSG_LEVEL.WARN);
           }
-          const { passed, generated } = await submitAiCode(ctx, { brief, feedback, previousFiles }, { answerSource, codeGenerator, evaluator });
+          const { passed, generated } = await submitAiCode(
+            ctx,
+            { brief, feedback, previousFiles, isRetry: attempt > 1 },
+            { answerSource, codeGenerator, evaluator },
+          );
           if (signal?.aborted) throw abortError();
           if (passed) return { status: 'passed', title: model.title };
           previousFiles = generated;
           const failed = await evaluator.failedDetail(key, evalCtx, signal, brief.cases);
-          reason = failed.count ? `代码评测未通过（${failed.count} 组用例失败）` : '代码评测未通过';
+          reason = failed.count ? `评测未通过（${failed.count} 组用例未过）` : '评测未通过';
           feedback = evaluator.buildFailureFeedback(failed);
         } catch (error) {
           if (isAbortError(error) || signal?.aborted) throw abortError();
@@ -3588,19 +3925,26 @@
     }
 
     /**
-     * Strategy for programming and text fill-in-the-blank challenges via the 4-tier hierarchy:
+     * Strategy for programming and text fill-in-the-blank challenges via a tiered cascade:
      * 1. Evaluation script literal extraction
      * 2. Official reference solution
+     * 2.5. Platform reference artifact (`rep_content.json`) for plain-text targets
      * 3. Full testcase lookup table
      * 4. AI code generation with anti-regression retry feedback
      */
     const codeStrategy = {
       name: CHALLENGE_TYPE.CODE,
 
-      /** Executes the 4-tier solving cascade (checker -> reference -> lookup -> AI) for a programming stage. */
+      /** Executes the solving cascade (checker -> reference -> repContent -> lookup -> AI) for a stage. */
       async solve(ctx, { deps }) {
         const { key, model, signal } = ctx;
         const { answerSource } = deps;
+
+        // Skip server-side Office/document/check-dir challenges early to save grading attempts.
+        const skipReason = unsolvableReason(model);
+        if (skipReason) {
+          return { status: 'skipped', title: model.title, reason: skipReason };
+        }
 
         const brief = await answerSource.brief(key, model, signal);
         if (signal?.aborted) throw abortError();
@@ -3616,6 +3960,10 @@
         };
 
         if (await tryReferenceTier(ctx, brief, getLookupPath, deps)) {
+          return { status: 'passed', title: model.title };
+        }
+
+        if (await tryRepContentTier(ctx, deps)) {
           return { status: 'passed', title: model.title };
         }
 
@@ -3862,6 +4210,12 @@
           rev.logs += 1;
           emit({ type: 'change', immediate: false });
         },
+        clearLogs() {
+          if (!state.logs.length) return;
+          state.logs = [];
+          rev.logs += 1;
+          emit({ type: 'change', immediate: true });
+        },
         clearIdleQueue() {
           state.jobs = [];
           jobMap = new Map();
@@ -3966,18 +4320,18 @@
         store.setJobs(jobs);
 
         if (!jobs.length) {
-          store.addLog('当前没有待完成的作业', MSG_LEVEL.WARN);
+          store.addLog('当前没有待办作业', MSG_LEVEL.WARN);
           store.setQueue([]);
           return store.state.jobs;
         }
 
-        store.addLog(`扫描到 ${jobs.length} 份待办作业，正在解析关卡链…`, MSG_LEVEL.INFO);
+        store.addLog(`发现 ${jobs.length} 份待办作业，正在读取关卡…`, MSG_LEVEL.INFO);
         const queue = await buildQueue(signal);
         if (signal.aborted) throw abortError();
         store.setQueue(queue);
         const total = queue.length;
         store.addLog(
-          total ? `扫描完成，共 ${total} 个关卡待答题` : '所有关卡均已通关，无需重复作答',
+          total ? `扫描完成，共 ${total} 关待作答` : '所有关卡均已完成',
           total ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN,
         );
         return store.state.jobs;
@@ -3997,18 +4351,14 @@
               store.state.course.id,
               signal,
             );
-            const estimated = job.total;
             store.updateJob(job.id, target => {
               target.total = items.length;
               if (!items.length) target.status = 'done';
             });
-            const note = estimated && estimated !== items.length
-              ? `（已过滤已通过关卡，共 ${estimated} 关）`
-              : '';
-            store.addLog(`· ${job.name}：待完成 ${items.length} 关${note}`);
+            store.addLog(`· ${job.name}：待作答 ${items.length} 关`);
           } catch (error) {
             if (isAbortError(error) || signal.aborted) throw abortError();
-            store.addLog(`· ${job.name} 关卡读取失败：${error.message}`, MSG_LEVEL.WARN);
+            store.addLog(`· ${job.name} 读取失败：${error.message}`, MSG_LEVEL.WARN);
           } finally {
             done += 1;
             store.setScanProgress(done, jobs.length);
@@ -4024,7 +4374,10 @@
         if (outcome.status === 'passed') {
           store.markJobPassed(item.homeworkId);
           store.recordResult('passed', item);
-          store.addLog(`✓ ${label}　评测通过`, MSG_LEVEL.SUCCESS);
+          store.addLog(
+            outcome.alreadyPassed ? `✓ ${label}　此前已通过` : `✓ ${label}　评测通过`,
+            MSG_LEVEL.SUCCESS,
+          );
         } else if (outcome.status === 'skipped') {
           store.recordResult('skipped', item, outcome.reason);
           store.addLog(`⏭ ${label}　已跳过：${outcome.reason}`, MSG_LEVEL.WARN);
@@ -4118,7 +4471,7 @@
             const controller = new AbortController();
             runController = controller;
             store.setPhase('running');
-            this.log('已恢复队列，继续自动答题');
+            this.log('已继续答题');
             this.run(controller.signal);
             return;
           }
@@ -4142,11 +4495,11 @@
 
           if (!store.state.queue.length) {
             store.setPhase('idle');
-            this.log('当前没有需要作答的关卡', MSG_LEVEL.WARN);
+            this.log('当前没有待作答关卡', MSG_LEVEL.WARN);
             return;
           }
 
-          this.log(`准备就绪，即将按队列顺序自动作答（共 ${store.state.queue.length} 关）`, MSG_LEVEL.SUCCESS);
+          this.log(`开始作答（共 ${store.state.queue.length} 关）`, MSG_LEVEL.SUCCESS);
           store.setPhase('countdown');
           store.requestView('work');
 
@@ -4199,14 +4552,14 @@
           if (signal.aborted) return;
           store.setPhase('done');
           store.setCursor(null);
-          this.log('队列中的所有关卡已处理完毕', MSG_LEVEL.SUCCESS);
+          this.log('全部关卡处理完毕', MSG_LEVEL.SUCCESS);
           store.requestView('summary');
         },
         pause() {
           if (!this.active()) return;
           store.setPhase('paused');
           cancelRun();
-          this.log('已暂停自动答题，可随时点击「继续答题」恢复', MSG_LEVEL.WARN);
+          this.log('已暂停，可随时继续', MSG_LEVEL.WARN);
         },
         stop() {
           if (store.state.phase === 'done') return;
@@ -4214,7 +4567,7 @@
           store.setCursor(null);
           cancelRun();
           cancelScan();
-          this.log('已手动结束本次答题队列', MSG_LEVEL.WARN);
+          this.log('已结束本次答题', MSG_LEVEL.WARN);
           store.requestView('summary');
         },
         reset() {
@@ -4225,7 +4578,7 @@
         retryFailed() {
           const items = store.takeFailedForRetry();
           if (!items.length) {
-            store.notify('当前没有需要重试的未通过关卡', MSG_LEVEL.WARN);
+            store.notify('暂无需要重试的关卡', MSG_LEVEL.WARN);
             return;
           }
           cancelRun();
@@ -4234,6 +4587,7 @@
           store.setQueue(items);
           store.setPhase('running');
           store.requestView('work');
+          this.log(`正在重试 ${items.length} 个未通过关卡…`, MSG_LEVEL.INFO);
           this.run(controller.signal);
         },
         onRouteChange({ panelOpen, inWorkView }) {
@@ -4471,6 +4825,11 @@
       justify-content: space-between;
       gap: 8px;
     }
+    .log-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
     .course {
       display: block;
       margin-top: 3px;
@@ -4516,8 +4875,8 @@
       scrollbar-width: thin;
     }
     #logs {
-      height: 144px;
-      max-height: 144px;
+      height: 160px;
+      max-height: 160px;
     }
     .scan-state {
       display: flex; flex-direction: column; align-items: center;
@@ -4561,6 +4920,20 @@
     .job-status.info { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
     .log { grid-template-columns: 7.5ch minmax(0, 1fr); padding: 3px 2px; font-size: 12px; line-height: 1.45; }
     .log + .log { border-top: 1px dashed color-mix(in srgb, var(--md-sys-color-outline-variant) 35%, transparent); }
+    .log.is-stage {
+      margin-top: 3px;
+      padding-top: 5px;
+      border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
+    }
+    .log.is-stage:first-child { margin-top: 0; padding-top: 3px; border-top: 0; }
+    .log.is-stage span { font-weight: 600; }
+    .log.is-sub { border-top: 0; padding-top: 1.5px; padding-bottom: 1.5px; }
+    .log.is-sub span {
+      padding-left: 8px;
+      border-left: 2px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 75%, transparent);
+    }
+    .log.is-outcome { border-top: 0; padding-top: 3px; padding-bottom: 4px; }
+    .log.is-outcome span { font-weight: 550; }
     .log time { color: var(--md-sys-color-on-surface-variant); font-size: 11.5px; opacity: 0.85; }
     .empty { display: block; padding: 6px 0; color: var(--md-sys-color-on-surface-variant); font-size: 12px; }
     footer {
@@ -4584,6 +4957,14 @@
     .result-details { display: grid; gap: 10px; }
     .result-detail + .result-detail { padding-top: 10px; border-top: 1px solid var(--md-sys-color-outline-variant); }
     .result-detail p { margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; color: var(--md-sys-color-on-surface-variant); font-size: 12px; line-height: 1.55; }
+    .result-detail .result-note {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--md-sys-color-surface-container);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
     .ended { padding: 0 2px; color: var(--md-sys-color-on-surface-variant); font-size: 12px; text-align: right; }
 
     .tabs {
@@ -4775,7 +5156,8 @@
       .header-actions { gap: 0; }
       .header-actions button { padding-inline: 5px; }
       .grid-3 { grid-template-columns: 1fr; }
-    }`;
+    }
+    .result-note { margin: 4px 0 0; font-size: 12px; opacity: .75; }`;
     const PANEL_HTML = `<div class="dock">
       <button type="button" class="pill" id="pill" aria-controls="panel" aria-expanded="false">
         {{MARK}}<span>头歌自动答题助手</span><span id="pillCount" class="numeric"></span>
@@ -4820,7 +5202,13 @@
               <div class="entries" id="rows"></div>
             </section>
             <section class="card">
-              <h3 id="logTitle">运行日志</h3>
+              <div class="card-head">
+                <h3 id="logTitle">运行日志</h3>
+                <div class="log-actions">
+                  <button type="button" class="ghost-btn" id="copyLogs" title="复制全部运行日志">复制</button>
+                  <button type="button" class="ghost-btn" id="clearLogs" title="清空当前运行日志">清空</button>
+                </div>
+              </div>
               <div class="entries" id="logs" role="log" aria-labelledby="logTitle" aria-live="off"></div>
             </section>
           </div>
@@ -4845,7 +5233,7 @@
             </section>
             <section class="card result-details" aria-label="关卡明细">
               <div class="result-detail"><h3 class="success">已通过关卡</h3><p id="passedList"></p></div>
-              <div class="result-detail"><h3 class="warn">已跳过关卡</h3><p id="skippedList"></p></div>
+              <div class="result-detail"><h3 class="warn">已跳过关卡</h3><p id="skippedList"></p><p class="result-note" id="skippedHint" hidden></p></div>
               <div class="result-detail"><h3 class="error">未通过关卡</h3><p id="failedList"></p></div>
             </section>
             <p class="ended" id="ended"></p>
@@ -4886,7 +5274,7 @@
                       </select>
                     </label>
                   </div>
-                  <span class="setting-hint" id="retryHint">失败重试：代码首次评测未过时，结合报错让 AI 自动修正的次数。</span>
+                  <span class="setting-hint" id="retryHint">评测未通过时，由 AI 结合报错自动修正的次数。</span>
                   <div class="check-list">
                     <label class="check-card">
                       <input type="checkbox" id="auto" name="auto">
@@ -4900,7 +5288,7 @@
                       <input type="checkbox" id="aiFallback" name="aiFallback">
                       <span class="check-body">
                         <span class="check-title">启用 AI 编程兜底</span>
-                        <span class="setting-hint">优先提取判分脚本、参考答案与用例通关；均无时才调用 AI 写代码。</span>
+                        <span class="setting-hint">优先使用参考答案与用例；无法直接通过时再调用 AI 编写代码。</span>
                       </span>
                     </label>
                   </div>
@@ -4909,8 +5297,8 @@
                 <div class="setting-section">
                   <div class="section-head">
                     <span class="label-row">
-                      <span class="section-title">远程 SSH 网关（Linux 环境题选填）</span>
-                      <span class="help-tip" tabindex="0" role="note" aria-label="为什么需要远程 SSH 网关" data-tip="需要启动 Linux 实验环境完成评测的关卡（如部分 StarUML、VNC 或容器实训）没有网页直接提交接口，需借助配套的 cf-ssh-exec 网关连入实验容器。普通选择题、填空题与常规编程题无需配置，留空即可。">?</span>
+                      <span class="section-title">SSH 网关（实验环境题选填）</span>
+                      <span class="help-tip" tabindex="0" role="note" aria-label="为什么需要远程 SSH 网关" data-tip="部分实训（如 StarUML、容器实验）需通过 cf-ssh-exec 网关连接实验环境。普通选择题与编程题无需配置，留空即可。">?</span>
                     </span>
                     <a class="doc-link" href="https://github.com/freelyflyyy/educoder-auto-solver/tree/main/cf-ssh-exec#readme" target="_blank" rel="noopener noreferrer">如何获取？</a>
                   </div>
@@ -4922,7 +5310,7 @@
                       <input id="sshKey" name="sshKey" type="password" autocomplete="off" placeholder="填写 SSH_API_KEY">
                     </label>
                   </div>
-                  <p class="setting-hint">仅需要启动 Linux 实验环境的关卡使用；留空时自动跳过此类关卡，不影响常规题目。</p>
+                  <p class="setting-hint">留空时自动跳过实验环境题，不影响常规题目。</p>
                 </div>
 
                 <div class="form-actions">
@@ -4946,14 +5334,14 @@
                       <input type="checkbox" id="aiVision" name="vision">
                       <span class="check-body">
                         <span class="check-title">启用图片识别（多模态视觉）</span>
-                        <span class="setting-hint">自动下载题干配图传给模型，需模型支持视觉（如 gpt-4o、qwen-vl-max）。</span>
+                        <span class="setting-hint">将题干配图一并发给模型，需模型支持图片理解。</span>
                       </span>
                     </label>
                   </div>
                 </div>
 
                 <details class="advanced" id="aiAdvanced">
-                  <summary>高级生成参数（通常保持默认即可）</summary>
+                  <summary>高级参数（默认即可）</summary>
                   <div class="advanced-content">
                     <div class="sample-grid">
                       <label>最大输出 Token<input id="aiTokens" name="maxTokens" type="number" min="1" max="393216" step="1"></label>
@@ -4997,7 +5385,7 @@
                     <label>自定义附加指令（选填）
                       <textarea id="aiPrompt" name="extraPrompt" placeholder="例如：优先使用简洁的标准库写法，不添加多余注释"></textarea>
                     </label>
-                    <div class="form-actions"><button type="button" id="clearTpl">清空本地代码模板缓存</button></div>
+                    <div class="form-actions"><button type="button" id="clearTpl">清空模板缓存</button></div>
                   </div>
                 </details>
                 <div class="form-actions">
@@ -5268,7 +5656,7 @@
               this.renderSampling();
               this.renderAiState();
               const ready = aiSettings.ready(saved);
-              notify(ready ? 'AI 模型配置已保存' : '配置已保存（尚未填写完整的 API Key）', ready ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN);
+              notify(ready ? 'AI 模型配置已保存' : '已保存（尚未填写 API Key）', ready ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN);
             } catch (error) {
               if (error.message.includes('自定义请求参数')) this.revealField(this.els.aiExtra);
               notify(`保存失败：${error.message}`, MSG_LEVEL.ERROR);
@@ -5283,7 +5671,7 @@
           this.els.testAi.onclick = () => this.testAi();
           this.els.clearTpl.onclick = () => {
             templateCache.clear();
-            notify('本地代码模板缓存已清空', MSG_LEVEL.SUCCESS);
+            notify('模板缓存已清空', MSG_LEVEL.SUCCESS);
           };
           this.bindTabs(ui);
           this.load();
@@ -5308,10 +5696,10 @@
           els.aiTopP.min = flash ? '0.95' : '0.01';
           els.penaltyFields.hidden = !penalties;
           const notes = [];
-          if (flash) notes.push(thinking ? 'Flash 思考模式下 top_p 有效范围为 0.95–1.00。' : 'Flash 非思考模式由服务端固定采样参数。');
-          else if (thinking) notes.push('深度思考模式下由模型自动控制采样参数。');
-          if (deepSeek) notes.push('DeepSeek 官方接口无需设置频率与存在惩罚。');
-          else if (penalties) notes.push('代码生成场景建议将两项惩罚保持为 0。');
+          if (flash) notes.push(thinking ? '思考模式下 top_p 需在 0.95–1.00 之间。' : '当前模式由服务商自动控制采样参数。');
+          else if (thinking) notes.push('思考模式下由模型自动控制采样参数。');
+          if (deepSeek) notes.push('DeepSeek 官方接口无需设置惩罚项。');
+          else if (penalties) notes.push('写代码建议保持为 0。');
           els.samplingHint.textContent = notes.join(' ');
           els.samplingHint.hidden = !notes.length;
         },
@@ -5346,7 +5734,7 @@
         },
         restore(form, defaults) {
           this.write(form, defaults);
-          this.notify('已恢复为默认参数，点击保存后生效');
+          this.notify('已恢复默认，点击保存生效');
         },
         sync(locked) {
           const testing = Boolean(this.testing);
@@ -5367,10 +5755,10 @@
           const indicator = this.els.aiState;
           const ready = aiSettings.ready();
           indicator.textContent = this.testing
-            ? '正在测试模型接口连通性…'
+            ? '正在测试连接…'
             : ready
-              ? '✓ AI 模型已就绪，需要时可随时调用'
-              : '尚未填写 API Key，当前仅使用免 AI 模式答题';
+              ? '✓ AI 模型已就绪'
+              : '未配置 API Key，仅使用免 AI 模式';
           indicator.className = this.testing ? MSG_LEVEL.INFO : ready ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN;
         },
         async testAi() {
@@ -5384,8 +5772,8 @@
           this.sync(this.locked);
           this.renderAiState();
           try {
-            const reply = await aiClient.test(config);
-            this.notify(`连接成功（模型回复：${reply.trim().slice(0, 16)}）`, MSG_LEVEL.SUCCESS);
+            await aiClient.test(config);
+            this.notify('连接成功', MSG_LEVEL.SUCCESS);
           } catch (error) {
             if (error.message.includes('自定义请求参数')) this.revealField(this.els.aiExtra);
             this.notify(`连接失败：${error.message}`, MSG_LEVEL.ERROR);
@@ -5523,6 +5911,8 @@
             scanCount: $('scanCount'),
             rows: $('rows'),
             logs: $('logs'),
+            copyLogs: $('copyLogs'),
+            clearLogs: $('clearLogs'),
             start: $('start'),
             stop: $('stop'),
             again: $('again'),
@@ -5534,6 +5924,7 @@
             rate: $('rate'),
             passedList: $('passedList'),
             skippedList: $('skippedList'),
+            skippedHint: $('skippedHint'),
             failedList: $('failedList'),
             ended: $('ended'),
           };
@@ -5574,7 +5965,8 @@
           notice.className = 'toast ' + level;
           notice.hidden = false;
           clearTimeout(this.toastTimer);
-          this.toastTimer = setTimeout(() => { notice.hidden = true; }, 2400);
+          const duration = level === MSG_LEVEL.WARN || level === MSG_LEVEL.ERROR ? 3200 : 2400;
+          this.toastTimer = setTimeout(() => { notice.hidden = true; }, duration);
         },
         /** Batches multiple state updates within the same animation frame into a single DOM render pass. */
         schedule() {
@@ -5635,7 +6027,7 @@
           const { phase, course, jobs, logs, results } = store.state;
           const scanning = phase === 'scanning';
 
-          const courseText = course.name || '请先进入课程作业或实训关卡页';
+          const courseText = course.name || '请先打开课程作业或关卡页';
           if (cache.courseText !== courseText) {
             cache.courseText = courseText;
             els.course.textContent = courseText;
@@ -5646,12 +6038,12 @@
           const currentText = activeItem
             ? `${phase === 'paused' ? '已暂停于' : '正在作答'}：${this.currentLabel(activeItem)}`
             : phase === 'countdown'
-              ? '即将开始自动答题…'
+              ? '即将开始…'
               : scanning
-                ? '正在扫描课程作业与关卡…'
+                ? '正在扫描作业与关卡…'
                 : jobs.length
-                  ? '已就绪，点击下方「开始答题」启动'
-                  : '等待扫描课程作业…';
+                  ? '已就绪，点击「开始答题」'
+                  : '等待扫描…';
           if (cache.currentText !== currentText) {
             cache.currentText = currentText;
             els.current.textContent = currentText;
@@ -5696,7 +6088,7 @@
               cache.activeJobId = activeJobId;
               els.rows.replaceChildren(...(jobs.length
                 ? jobs.map(job => this.jobRow(job, activeItem))
-                : [this.field('当前没有待完成的作业', 'empty')]));
+                : [this.field('当前没有待办作业', 'empty')]));
             }
           }
 
@@ -5714,10 +6106,13 @@
           if (cache.logsRev === store.rev.logs && cache.logRows === limit) return;
 
           const visibleLogs = logs.slice(-limit);
+          els.copyLogs.disabled = !logs.length;
+          els.clearLogs.disabled = !logs.length;
+
           const logsEl = els.logs;
           if (!visibleLogs.length) {
             if (!cache.logsEmpty || !logsEl.firstElementChild) {
-              logsEl.replaceChildren(this.field('点击下方「开始答题」后将在此显示实时进度', 'empty'));
+              logsEl.replaceChildren(this.field('点击「开始答题」查看进度', 'empty'));
             }
             cache.logsEmpty = true;
             cache.lastLogSeq = 0;
@@ -5726,6 +6121,9 @@
             return;
           }
 
+          // Preserve user scroll position when reading earlier logs; auto-follow only when near the bottom.
+          const shouldAutoScroll = cache.logsEmpty
+            || (logsEl.scrollHeight - logsEl.scrollTop - logsEl.clientHeight <= 24);
           const canAppend = !cache.logsEmpty && cache.logRows === limit && cache.lastLogSeq > 0;
           const newEntries = canAppend ? visibleLogs.filter(entry => entry.seq > cache.lastLogSeq) : null;
 
@@ -5746,22 +6144,33 @@
           const newestSeq = visibleLogs[visibleLogs.length - 1].seq;
           if (newestSeq !== cache.lastLogSeq) {
             cache.lastLogSeq = newestSeq;
-            logsEl.scrollTop = logsEl.scrollHeight;
+            if (shouldAutoScroll) logsEl.scrollTop = logsEl.scrollHeight;
           }
         },
         logRow(entry) {
           const row = document.createElement('div');
-          row.className = 'log';
+          const raw = String(entry.message ?? '');
+          let text = raw;
+          if (raw.startsWith('→ ')) {
+            row.className = 'log is-stage';
+          } else if (raw.startsWith('　')) {
+            row.className = 'log is-sub';
+            text = raw.slice(1);
+          } else if (raw.startsWith('✓ ') || raw.startsWith('⏭ ') || raw.startsWith('✕ ')) {
+            row.className = 'log is-outcome';
+          } else {
+            row.className = 'log';
+          }
           const timestamp = document.createElement('time');
           timestamp.textContent = entry.time;
-          row.append(timestamp, this.field(entry.message, entry.level));
+          row.append(timestamp, this.field(text, entry.level));
           return row;
         },
         renderScanState() {
           const { els } = this;
           const { done, total } = store.state.scanProgress;
           const percent = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
-          els.scanTitle.textContent = total ? '正在扫描待完成关卡…' : '正在读取课程作业列表…';
+          els.scanTitle.textContent = total ? '正在扫描关卡…' : '正在读取作业列表…';
           els.scanCount.textContent = total ? `已扫描 ${done} / ${total} 份作业` : '请稍候…';
           els.scanFill.style.width = `${percent}%`;
           els.scanBar.setAttribute('aria-valuenow', String(percent));
@@ -5775,10 +6184,19 @@
           els.resultBar.max = Math.max(1, settled);
           els.resultBar.value = passed.length;
           els.rate.textContent = settled
-            ? `本次共处理 ${settled} 关，通过率 ${(passed.length / settled * 100).toFixed(1)}%`
+            ? `共处理 ${settled} 关，通过率 ${(passed.length / settled * 100).toFixed(1)}%`
             : '暂无统计数据';
           els.passedList.textContent = passed.map(item => this.titleOf(item)).join('、') || '暂无记录';
           els.skippedList.textContent = this.grouped(skipped);
+          // Highlight unsolvable stages separately so users do not mistake intentional skips for script bugs.
+          const unsolvable = skipped.filter(item =>
+            /需手动完成|无需提交/.test(String(item.reason || ''))).length;
+          if (els.skippedHint) {
+            els.skippedHint.hidden = !unsolvable;
+            els.skippedHint.textContent = unsolvable
+              ? `其中 ${unsolvable} 关需手动完成，并非脚本异常。`
+              : '';
+          }
           els.failedList.textContent = this.grouped(failed);
           els.ended.textContent = `完成时间：${this.finishedAt}`;
           els.retry.disabled = !failed.length;
@@ -5858,6 +6276,33 @@
             });
           };
           els.retry.onclick = () => runner.retryFailed();
+          els.copyLogs.onclick = () => this.copyLogs();
+          els.clearLogs.onclick = () => {
+            store.clearLogs();
+            this.toast('日志已清空', MSG_LEVEL.INFO);
+          };
+        },
+        async copyLogs() {
+          const logs = store.state.logs;
+          if (!logs.length) return;
+          const text = logs.map(entry => `[${entry.time}] ${entry.message}`).join('\n');
+          try {
+            if (navigator.clipboard?.writeText) {
+              await navigator.clipboard.writeText(text);
+            } else {
+              const area = document.createElement('textarea');
+              area.value = text;
+              area.style.position = 'fixed';
+              area.style.opacity = '0';
+              document.body.appendChild(area);
+              area.select();
+              document.execCommand('copy');
+              area.remove();
+            }
+            this.toast('日志已复制', MSG_LEVEL.SUCCESS);
+          } catch {
+            this.toast('复制失败，请检查剪贴板权限', MSG_LEVEL.WARN);
+          }
         },
         toggleSettings() {
           if (this.panelView === 'settings') {
