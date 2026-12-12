@@ -1,6 +1,8 @@
+import { MSG_LEVEL } from '../core/constants.js';
 import { abortError, isAbortError } from '../core/utils.js';
 import { createSshSession } from '../ssh/session.js';
 import { createEvalContext } from './evaluator.js';
+import { unsolvableReason } from './mechanism.js';
 
 /**
  * Isolated solving session scoped strictly to a single homework/assignment (`job`).
@@ -47,20 +49,38 @@ export function createJobSession(job, {
         detail = await deps.api.detail(item.gameId, item.homeworkId, signal);
       } catch (error) {
         if (isAbortError(error) || signal?.aborted) throw abortError();
-        return { status: 'skipped', reason: `无法读取关卡详情（${error.message}）` };
+        return { status: 'skipped', reason: `无法读取关卡（${error.message}）` };
       }
 
       const challengeModel = deps.model.read(detail);
       onTitle(challengeModel.title);
-      if (challengeModel.passed) return { status: 'passed', title: challengeModel.title };
+      if (challengeModel.passed) {
+        return { status: 'passed', title: challengeModel.title, alreadyPassed: true };
+      }
 
       const plan = classify(challengeModel);
       if (!plan.steps.length) {
-        return { status: 'skipped', title: challengeModel.title, reason: '当前关卡没有可作答的题目' };
+        return {
+          status: 'skipped',
+          title: challengeModel.title,
+          reason: unsolvableReason(challengeModel) || '无可作答内容',
+        };
       }
 
       const key = Object.freeze({ gameId: item.gameId, homeworkId: item.homeworkId });
       const evalCtx = createEvalContext();
+
+      // Emit a single stage header on demand so multi-step / multi-tier logs stay grouped cleanly.
+      let stageAnnounced = false;
+      const stageLog = (message, level = MSG_LEVEL.INFO) => {
+        const text = String(message ?? '').replace(/^[\u3000\s]+/, '').trimEnd();
+        if (!text) return;
+        if (!stageAnnounced) {
+          stageAnnounced = true;
+          log(`→ ${challengeModel.title}`, MSG_LEVEL.INFO);
+        }
+        log(`　${text}`, level);
+      };
 
       for (let i = 0; i < plan.steps.length; i += 1) {
         if (signal?.aborted) throw abortError();
@@ -74,7 +94,7 @@ export function createJobSession(job, {
           evalCtx,
           hasMoreSteps: nextStep !== null,
           nextStep,
-          log,
+          log: stageLog,
           onNotice,
           signal,
         };
@@ -93,7 +113,7 @@ export function createJobSession(job, {
         return outcome;
       }
 
-      return { status: 'skipped', title: challengeModel.title, reason: '当前关卡没有可作答的题目' };
+      return { status: 'skipped', title: challengeModel.title, reason: '无可作答内容' };
     },
 
     /** Runs all activated strategy `teardown` hooks in reverse order and destroys any held SSH container. */

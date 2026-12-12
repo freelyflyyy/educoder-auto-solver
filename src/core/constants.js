@@ -1,4 +1,4 @@
-export const VERSION = '1.2.1';
+export const VERSION = '1.3.0';
 export const AK = 'e9dd5b4322f9f7d83d009de9bfa100c3';
 export const SK = '2e3da06ae26ba9f76a5d8d355746f2fe';
 
@@ -45,12 +45,12 @@ export const MARK = '<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">'
   + 'Q24.30 39.31 27.77 39.31 Q29.63 39.31 30.87 40.06 L30.87 12.50 Z"/></svg>';
 
 export const ERROR_TEXT = Object.freeze({
-  401: '登录状态已过期，请刷新网页重新登录',
-  '-102': '接口签名校验未通过，请刷新页面重试',
-  '-2': '平台评测队列繁忙',
-  '-1': '接口请求参数有误',
-  404: '未找到该关卡或题目已下线',
-  403: '无权访问该关卡（作业可能已截止或已关闭）',
+  401: '登录已过期，请刷新页面重新登录',
+  '-102': '校验失败，请刷新页面重试',
+  '-2': '平台评测繁忙',
+  '-1': '请求参数异常',
+  404: '关卡不存在或已下线',
+  403: '无权访问（作业可能已截止或关闭）',
 });
 
 export const PHASE_LABEL = Object.freeze({

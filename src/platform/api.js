@@ -1,9 +1,7 @@
 import { TIMING } from '../core/constants.js';
-import { abortError, isAbortError, sleep } from '../core/utils.js';
+import { abortError, decodeBase64Text, isAbortError, sleep } from '../core/utils.js';
 import { Session } from '../core/session.js';
 import { Http } from '../core/transport.js';
-
-const UTF8_DECODER = new TextDecoder();
 
 /** Appends URL-encoded query parameters and the current `zzud` session token to a path. */
 function withQuery(path, params = {}) {
@@ -85,12 +83,7 @@ export const Api = {
       homework_common_id: homeworkId,
       exercise_id: '',
     }), signal);
-    const encoded = data?.content?.content ?? '';
-    if (!encoded) return '';
-    const binary = atob(encoded);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return UTF8_DECODER.decode(bytes);
+    return decodeBase64Text(data?.content?.content, { rejectBinary: false });
   },
   /** Retrieves official reference answers (`get_answer_info.json`). */
   answerInfo(gameId, homeworkId, signal = null) {
@@ -102,6 +95,16 @@ export const Api = {
   /** Retrieves all grading test sets (`check_test_sets.json`), including hidden cases. */
   checkTestSets(gameId, homeworkId, signal = null) {
     return Http.get(withQuery(`/tasks/${encodeURIComponent(gameId)}/check_test_sets.json`, {
+      homework_common_id: homeworkId,
+    }), signal);
+  },
+  /**
+   * Retrieves the reference artifact (`rep_content.json`) — the platform's own copy of the
+   * expected file. Free of charge, unlike `check_test_sets`, so it is the preferred answer
+   * source for text/source-file challenges. Returns base64 in `content.content`.
+   */
+  repContent(gameId, homeworkId, signal = null) {
+    return Http.get(withQuery(`/tasks/${encodeURIComponent(gameId)}/rep_content.json`, {
       homework_common_id: homeworkId,
     }), signal);
   },
@@ -151,19 +154,19 @@ export const Api = {
       } catch (error) {
         if (isAbortError(error) || signal?.aborted) throw abortError();
         if (error.code === 'TIMEOUT') {
-          log('　评测请求响应超时，转为后台轮询结果…');
+          log('评测提交超时，继续等待结果…');
           return true;
         }
         if (error.code !== -2) {
-          log(`　提交评测请求失败（${error.message}）`);
+          log(`提交评测失败：${error.message}`);
           return false;
         }
         if (attempt >= total) {
-          log(`　平台评测队列持续繁忙（已重试 ${total} 次），本次评测未能入队`);
+          log('平台评测繁忙，请稍后再试');
           return false;
         }
         const waitMs = attempt * TIMING.gradeBackoff;
-        log(`　平台评测队列繁忙，${Math.round(waitMs / 1000)} 秒后自动重试（第 ${attempt}/${total} 次）…`);
+        log(`评测队列繁忙，${Math.round(waitMs / 1000)} 秒后重试（${attempt}/${total}）…`);
         await sleep(waitMs, signal);
       }
     }

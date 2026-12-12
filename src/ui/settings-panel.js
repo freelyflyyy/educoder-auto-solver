@@ -79,7 +79,7 @@ export function createSettingsPanel({
           this.renderSampling();
           this.renderAiState();
           const ready = aiSettings.ready(saved);
-          notify(ready ? 'AI 模型配置已保存' : '配置已保存（尚未填写完整的 API Key）', ready ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN);
+          notify(ready ? 'AI 模型配置已保存' : '已保存（尚未填写 API Key）', ready ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN);
         } catch (error) {
           if (error.message.includes('自定义请求参数')) this.revealField(this.els.aiExtra);
           notify(`保存失败：${error.message}`, MSG_LEVEL.ERROR);
@@ -94,7 +94,7 @@ export function createSettingsPanel({
       this.els.testAi.onclick = () => this.testAi();
       this.els.clearTpl.onclick = () => {
         templateCache.clear();
-        notify('本地代码模板缓存已清空', MSG_LEVEL.SUCCESS);
+        notify('模板缓存已清空', MSG_LEVEL.SUCCESS);
       };
       this.bindTabs(ui);
       this.load();
@@ -119,10 +119,10 @@ export function createSettingsPanel({
       els.aiTopP.min = flash ? '0.95' : '0.01';
       els.penaltyFields.hidden = !penalties;
       const notes = [];
-      if (flash) notes.push(thinking ? 'Flash 思考模式下 top_p 有效范围为 0.95–1.00。' : 'Flash 非思考模式由服务端固定采样参数。');
-      else if (thinking) notes.push('深度思考模式下由模型自动控制采样参数。');
-      if (deepSeek) notes.push('DeepSeek 官方接口无需设置频率与存在惩罚。');
-      else if (penalties) notes.push('代码生成场景建议将两项惩罚保持为 0。');
+      if (flash) notes.push(thinking ? '思考模式下 top_p 需在 0.95–1.00 之间。' : '当前模式由服务商自动控制采样参数。');
+      else if (thinking) notes.push('思考模式下由模型自动控制采样参数。');
+      if (deepSeek) notes.push('DeepSeek 官方接口无需设置惩罚项。');
+      else if (penalties) notes.push('写代码建议保持为 0。');
       els.samplingHint.textContent = notes.join(' ');
       els.samplingHint.hidden = !notes.length;
     },
@@ -157,7 +157,7 @@ export function createSettingsPanel({
     },
     restore(form, defaults) {
       this.write(form, defaults);
-      this.notify('已恢复为默认参数，点击保存后生效');
+      this.notify('已恢复默认，点击保存生效');
     },
     sync(locked) {
       const testing = Boolean(this.testing);
@@ -178,10 +178,10 @@ export function createSettingsPanel({
       const indicator = this.els.aiState;
       const ready = aiSettings.ready();
       indicator.textContent = this.testing
-        ? '正在测试模型接口连通性…'
+        ? '正在测试连接…'
         : ready
-          ? '✓ AI 模型已就绪，需要时可随时调用'
-          : '尚未填写 API Key，当前仅使用免 AI 模式答题';
+          ? '✓ AI 模型已就绪'
+          : '未配置 API Key，仅使用免 AI 模式';
       indicator.className = this.testing ? MSG_LEVEL.INFO : ready ? MSG_LEVEL.SUCCESS : MSG_LEVEL.WARN;
     },
     async testAi() {
@@ -195,8 +195,8 @@ export function createSettingsPanel({
       this.sync(this.locked);
       this.renderAiState();
       try {
-        const reply = await aiClient.test(config);
-        this.notify(`连接成功（模型回复：${reply.trim().slice(0, 16)}）`, MSG_LEVEL.SUCCESS);
+        await aiClient.test(config);
+        this.notify('连接成功', MSG_LEVEL.SUCCESS);
       } catch (error) {
         if (error.message.includes('自定义请求参数')) this.revealField(this.els.aiExtra);
         this.notify(`连接失败：${error.message}`, MSG_LEVEL.ERROR);

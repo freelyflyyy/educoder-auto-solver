@@ -8,7 +8,7 @@
 
 [English](README_EN.md) | [简体中文](README.md)
 
-[![Version](https://img.shields.io/badge/Version-1.2.1-blue.svg)]()
+[![Version](https://img.shields.io/badge/Version-1.3.0-blue.svg)]()
 [![ScriptCat](https://img.shields.io/badge/ScriptCat-Install-orange.svg)](https://scriptcat.org/zh-CN/script-show-page/9163)
 [![Platform](https://img.shields.io/badge/Platform-ScriptCat%20%7C%20Tampermonkey-green.svg)](https://docs.scriptcat.org/)
 [![Target](https://img.shields.io/badge/Target-Educoder-blue.svg)](https://www.educoder.net)

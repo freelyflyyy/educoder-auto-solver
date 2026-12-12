@@ -152,6 +152,12 @@ export function createStore() {
       rev.logs += 1;
       emit({ type: 'change', immediate: false });
     },
+    clearLogs() {
+      if (!state.logs.length) return;
+      state.logs = [];
+      rev.logs += 1;
+      emit({ type: 'change', immediate: true });
+    },
     clearIdleQueue() {
       state.jobs = [];
       jobMap = new Map();

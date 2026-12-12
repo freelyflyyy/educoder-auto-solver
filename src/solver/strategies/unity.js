@@ -10,15 +10,17 @@ import { CHALLENGE_TYPE } from '../classifier.js';
 export const unityStrategy = {
   name: CHALLENGE_TYPE.UNITY,
 
-  /** Logs an informative notice and skips Unity 3D stages gracefully. */
-  solve(ctx) {
-    const { model, log, onNotice } = ctx;
-    onNotice('Unity 3D 仿真题需在 3D 场景内操作，已跳过', MSG_LEVEL.WARN);
-    log(`→ ${model.title}　Unity 3D 仿真题：需在 3D 场景内完成，脚本跳过`, MSG_LEVEL.WARN);
+  /** Emits one notice per job session and skips Unity 3D stages gracefully. */
+  solve(ctx, { state } = {}) {
+    const { model, onNotice } = ctx;
+    if (!state || !state.notified) {
+      if (state) state.notified = true;
+      onNotice('Unity 仿真题需手动完成，已跳过', MSG_LEVEL.WARN);
+    }
     return {
       status: 'skipped',
       title: model.title,
-      reason: 'Unity 3D 仿真题（需在 3D 场景内操作）',
+      reason: 'Unity 仿真题，需手动完成',
     };
   },
 };

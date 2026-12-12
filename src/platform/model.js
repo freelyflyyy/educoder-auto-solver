@@ -40,8 +40,12 @@ export const Model = {
         multi: Number(item.category) === 2,
       }));
     const paths = splitPaths(challenge.path);
-    const linuxEnv = env.tab_type === 3
-      || /StarUML|VNC|Logisim/i.test(String(detail.mirror_name || ''));
+    // Prefer tab_type because Office/Word stages (tab 1/4) may still carry "VNC" in mirror_name;
+    // only fall back to mirror_name heuristics when tab_type is absent.
+    const tabType = Number(env.tab_type);
+    const linuxEnv = Number.isFinite(tabType) && tabType > 0
+      ? tabType === 3
+      : /StarUML|VNC|Logisim/i.test(String(detail.mirror_name || ''));
     // Unity 3D simulation challenges score inside the 3D scene and report back via postMessage,
     // so neither container grading scripts nor test_sets are available for API automation.
     const unity = detail.unity_3d === true || detail.unity_3d === 'true';

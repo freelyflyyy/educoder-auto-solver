@@ -63,11 +63,11 @@ export const choiceStrategy = {
     const count = model.questions.length;
     const multi = model.questions.filter(question => question.multi).length;
 
-    log(`→ ${model.title}　选择题（共 ${count} 题${multi ? `，含多选 ${multi} 题` : ''}）`, MSG_LEVEL.INFO);
+    log(`选择题（共 ${count} 题），正在作答…`, MSG_LEVEL.INFO);
     const { result } = await submitChoices(detail, key, count, api, signal);
     const correct = result?.choose_correct_num;
     const total = result?.challenge_chooses_count;
-    log(`　已提取标准答案并提交（答对 ${correct ?? '?'}/${total ?? count} 题）`);
+    log(`已提交答案（答对 ${correct ?? '?'}/${total ?? count} 题）`);
     if (signal?.aborted) throw abortError();
 
     const passed = await evaluator.waitPassed(key, evalCtx, {
@@ -85,15 +85,15 @@ export const choiceStrategy = {
       return {
         status: 'failed',
         title: model.title,
-        reason: `选择题评测未通过（答对 ${correct ?? '?'}/${total ?? count} 题${failed.count ? `，${failed.count} 组用例未过` : ''}）`,
+        reason: `评测未通过（答对 ${correct ?? '?'}/${total ?? count} 题${failed.count ? `，${failed.count} 组用例未过` : ''}）`,
       };
     }
 
     log(
       nextStep === CHALLENGE_TYPE.LINUX_ENV
-        ? '　选择题已提交，继续处理同关卡 Linux 环境题…'
-        : '　选择题已提交，继续处理同关卡编程题…',
-      MSG_LEVEL.WARN,
+        ? '选择题已完成，继续作答本关实验题…'
+        : '选择题已完成，继续作答本关编程题…',
+      MSG_LEVEL.INFO,
     );
     return { status: 'continue' };
   },

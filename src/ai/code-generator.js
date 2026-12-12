@@ -130,15 +130,15 @@ export function createCodeGenerator({ aiSettings = AiSettings, aiClient = AiClie
       if (signal?.aborted) throw abortError();
       const cfg = aiSettings.load();
       if (!aiSettings.ready(cfg)) {
-        throw new AiRequestError('尚未配置 AI 模型参数（请在「设置 → AI 模型」中填写）', false);
+        throw new AiRequestError('未配置 AI 模型（设置 → AI 模型）', false);
       }
       const paths = [...new Set(targets?.length ? targets : model.paths)];
       const files = Object.create(null);
       let images = [];
       if (cfg.vision && Array.isArray(model.images) && model.images.length) {
         images = await aiClient.loadImages(model.images, signal);
-        if (images.length) log(`　已加载 ${images.length} 张题目配图供视觉模型分析`);
-        else log('　题目配图下载失败，改用纯文本题干继续生成');
+        if (images.length) log(`已附带 ${images.length} 张题目配图`);
+        else log('配图加载失败，改用纯文本继续');
       }
 
       const basenameCounts = new Map();
@@ -182,12 +182,12 @@ export function createCodeGenerator({ aiSettings = AiSettings, aiClient = AiClie
       const missing = () => paths.filter(path => !Object.hasOwn(files, path));
       const pending = missing();
       if (pending.length) {
-        log(truncated ? `　模型输出被截断，正在补齐剩余 ${pending.length} 个文件…` : `　正在补齐缺失的 ${pending.length} 个代码文件…`);
+        log(truncated ? `代码未完整返回，正在补全（剩余 ${pending.length} 个文件）…` : `正在补全剩余 ${pending.length} 个文件…`);
         truncated = (await runBatches(pending.map(path => [path]), originals, true)) || truncated;
       }
       const remaining = missing();
       if (remaining.length) {
-        const reason = truncated ? '模型输出超出 Token 长度限制，缺少文件' : '模型未能返回完整的代码文件';
+        const reason = truncated ? '模型输出超出长度限制' : '模型未返回完整代码';
         throw new AiRequestError(`${reason}：${remaining.join('、')}`);
       }
       return files;

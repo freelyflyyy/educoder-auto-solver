@@ -1,9 +1,8 @@
 import { MSG_LEVEL, TIMING } from '../../core/constants.js';
-import { abortError, isAbortError, sleep } from '../../core/utils.js';
+import { abortError, decodeBase64Text, isAbortError, sleep } from '../../core/utils.js';
 import { AiRequestError } from '../../ai/errors.js';
 import { CHALLENGE_TYPE } from '../classifier.js';
-
-const CODE_EXT = /\.(py|java|c|cpp|h|hpp|js|mjs|ts|go|rb|php|sh|sql|cs|m|kt|swift|rs)$/i;
+import { findTextReferenceTarget, isCodeArtifactPath, unsolvableReason } from '../mechanism.js';
 
 /** Writes and grades a candidate file payload with bounded retries for non-fatal platform errors. */
 async function submitSource(ctx, evaluator, { content, path, label, attempts = TIMING.sourceAttempts }) {
@@ -11,7 +10,7 @@ async function submitSource(ctx, evaluator, { content, path, label, attempts = T
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (signal?.aborted) throw abortError();
     if (attempt > 1) {
-      log(`　${label}第 ${attempt} 次重新写入并提交评测…`, MSG_LEVEL.WARN);
+      log(`第 ${attempt} 次重试提交…`, MSG_LEVEL.WARN);
       await sleep(TIMING.retryGap, signal);
     }
     try {
@@ -28,8 +27,8 @@ async function submitSource(ctx, evaluator, { content, path, label, attempts = T
       if (isAbortError(error) || signal?.aborted) throw abortError();
       if (error.code === 401) throw error;
       log(error.code === 'BUSY'
-        ? `　${label}提交时平台队列繁忙，稍后自动重试`
-        : `　${label}提交异常：${error.message}`, MSG_LEVEL.WARN);
+        ? '评测队列繁忙，稍后重试'
+        : `提交异常：${error.message}`, MSG_LEVEL.WARN);
     }
   }
   return false;
@@ -41,7 +40,7 @@ async function tryCheckerTier(ctx, brief, { answerSource, evaluator }) {
   const checker = await answerSource.checkerPlan(key, model, brief.checker, signal);
   if (!checker) return false;
   if (signal?.aborted) throw abortError();
-  log(`→ ${model.title}　已从判分脚本提取 ${checker.count} 处标准答案并自动填入`, MSG_LEVEL.INFO);
+  log('已提取参考答案，正在写入…', MSG_LEVEL.INFO);
   if (await submitSource(ctx, evaluator, {
     content: checker.content,
     path: checker.path,
@@ -50,7 +49,7 @@ async function tryCheckerTier(ctx, brief, { answerSource, evaluator }) {
     return true;
   }
   if (signal?.aborted) throw abortError();
-  log('　判分脚本答案未直接通过，尝试使用平台参考答案…', MSG_LEVEL.WARN);
+  log('未通过，尝试其他方式…', MSG_LEVEL.WARN);
   return false;
 }
 
@@ -63,7 +62,7 @@ async function tryReferenceTier(ctx, brief, getLookupPath, { answerSource, evalu
   const codeTarget = (needsLookupForRef ? await getLookupPath() : '') || model.paths[0] || '';
   if (!codeTarget || !answerSource.acceptReference(brief.reference.code, codeTarget)) return false;
 
-  log(`→ ${model.title}　已获取平台${brief.reference.name}，正在直接提交…`, MSG_LEVEL.INFO);
+  log('已获取参考答案，正在写入…', MSG_LEVEL.INFO);
   if (await submitSource(ctx, evaluator, {
     content: brief.reference.code,
     path: codeTarget,
@@ -72,22 +71,51 @@ async function tryReferenceTier(ctx, brief, getLookupPath, { answerSource, evalu
     return true;
   }
   if (signal?.aborted) throw abortError();
-  log('　参考答案未直接通过，尝试使用测试用例匹配…', MSG_LEVEL.WARN);
+  log('未通过，尝试其他方式…', MSG_LEVEL.WARN);
+  return false;
+}
+
+/**
+ * Tier 2.5: Free platform reference artifact (`rep_content.json`).
+ *
+ * Applies to plain-text deliverables (`.txt`, `.md`, `.csv`). Propagates auth/abort errors,
+ * rejects binary or blank payloads, and logs a warning before falling through on failure.
+ */
+async function tryRepContentTier(ctx, { api, evaluator }) {
+  const { key, model, log, signal } = ctx;
+  if (typeof api?.repContent !== 'function') return false;
+  const target = findTextReferenceTarget(model);
+  if (!target) return false;
+
+  let text = null;
+  try {
+    const data = await api.repContent(key.gameId, key.homeworkId, signal);
+    text = decodeBase64Text(data?.content?.content);
+  } catch (error) {
+    if (isAbortError(error) || signal?.aborted) throw abortError();
+    if (error.code === 401) throw error;
+    return false;
+  }
+  if (!text || !text.trim()) return false;
+
+  log('已获取参考文本，正在写入…', MSG_LEVEL.INFO);
+  if (await submitSource(ctx, evaluator, { content: text, path: target, label: '参考文本' })) {
+    return true;
+  }
+  if (signal?.aborted) throw abortError();
+  log('未通过，尝试其他方式…', MSG_LEVEL.WARN);
   return false;
 }
 
 /** Tier 3: Deterministic stdin/stdout lookup table synthesized from full test sets. */
 async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluator }) {
-  const { model, log, signal } = ctx;
+  const { log, signal } = ctx;
   const cases = brief.cases || [];
   const lookupPath = cases.length ? await getLookupPath() : '';
   const usable = cases.length && lookupPath ? answerSource.casesUsable(cases) : { ok: false, why: '' };
-  if (!usable.ok) {
-    if (usable.why) log(`　跳过用例直接匹配（${usable.why}）`, MSG_LEVEL.WARN);
-    return false;
-  }
+  if (!usable.ok) return false;
 
-  log(`→ ${model.title}　已提取全部 ${cases.length} 组评测用例，生成匹配代码提交…`, MSG_LEVEL.INFO);
+  log('已获取评测用例，正在写入…', MSG_LEVEL.INFO);
   if (await submitSource(ctx, evaluator, {
     content: answerSource.buildLookup(cases),
     path: lookupPath,
@@ -97,19 +125,19 @@ async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluato
     return true;
   }
   if (signal?.aborted) throw abortError();
-  log('　用例匹配代码未通过，切换为 AI 模型编写代码…', MSG_LEVEL.WARN);
+  log('未通过，切换为 AI 作答…', MSG_LEVEL.WARN);
   return false;
 }
 
 /** Loads workspace templates, requests AI code generation for editable code files, and submits for grading. */
-async function submitAiCode(ctx, { brief, feedback, previousFiles }, { answerSource, codeGenerator, evaluator }) {
+async function submitAiCode(ctx, { brief, feedback, previousFiles, isRetry }, { answerSource, codeGenerator, evaluator }) {
   const { detail, key, model, evalCtx, log, signal } = ctx;
   const originals = await answerSource.readTemplates(key, model.paths, signal);
-  const codePaths = model.paths.filter(path => CODE_EXT.test(path));
+  const codePaths = model.paths.filter(path => isCodeArtifactPath(path));
   const targets = codePaths.length ? codePaths : model.paths;
-  const keepAsIs = model.paths.filter(path => !targets.includes(path) && (originals[path] || '').trim());
-  if (keepAsIs.length) log(`　保持原始数据文件不变：${keepAsIs.join('、')}`, MSG_LEVEL.INFO);
-  log(`　正在请求 AI 生成代码（共 ${targets.length} 个文件）…`, MSG_LEVEL.INFO);
+  if (!isRetry) {
+    log('正在调用 AI 编写代码…', MSG_LEVEL.INFO);
+  }
   const generated = await codeGenerator.solve(model, originals, targets, {
     brief,
     feedback,
@@ -135,19 +163,17 @@ async function solveWithAi(ctx, brief, { answerSource, codeGenerator, evaluator,
     return {
       status: 'skipped',
       title: model.title,
-      reason: '无现成参考答案或可用用例，且未开启「AI 编程兜底」',
+      reason: '需开启「AI 编程兜底」',
     };
   }
   if (!aiSettings.ready()) {
     return {
       status: 'skipped',
       title: model.title,
-      reason: '需要 AI 编写代码，但尚未配置 API Key（设置 → AI 模型）',
+      reason: '未配置 AI 模型（设置 → AI 模型）',
     };
   }
-  log(`→ ${model.title}　使用 AI 编写代码（共 ${model.paths.length} 个文件）`, MSG_LEVEL.INFO);
-
-  let reason = '代码评测未通过';
+  let reason = '评测未通过';
   let feedback = '';
   let previousFiles = null;
   const maxAttempts = 1 + prefs.data.codeRetries;
@@ -155,14 +181,18 @@ async function solveWithAi(ctx, brief, { answerSource, codeGenerator, evaluator,
     if (signal?.aborted) throw abortError();
     try {
       if (attempt > 1) {
-        log(`　第 ${attempt - 1}/${maxAttempts - 1} 次自动重试（结合平台报错修正代码）…`, MSG_LEVEL.WARN);
+        log(`评测未通过，AI 修正重试（${attempt - 1}/${maxAttempts - 1}）…`, MSG_LEVEL.WARN);
       }
-      const { passed, generated } = await submitAiCode(ctx, { brief, feedback, previousFiles }, { answerSource, codeGenerator, evaluator });
+      const { passed, generated } = await submitAiCode(
+        ctx,
+        { brief, feedback, previousFiles, isRetry: attempt > 1 },
+        { answerSource, codeGenerator, evaluator },
+      );
       if (signal?.aborted) throw abortError();
       if (passed) return { status: 'passed', title: model.title };
       previousFiles = generated;
       const failed = await evaluator.failedDetail(key, evalCtx, signal, brief.cases);
-      reason = failed.count ? `代码评测未通过（${failed.count} 组用例失败）` : '代码评测未通过';
+      reason = failed.count ? `评测未通过（${failed.count} 组用例未过）` : '评测未通过';
       feedback = evaluator.buildFailureFeedback(failed);
     } catch (error) {
       if (isAbortError(error) || signal?.aborted) throw abortError();
@@ -177,19 +207,26 @@ async function solveWithAi(ctx, brief, { answerSource, codeGenerator, evaluator,
 }
 
 /**
- * Strategy for programming and text fill-in-the-blank challenges via the 4-tier hierarchy:
+ * Strategy for programming and text fill-in-the-blank challenges via a tiered cascade:
  * 1. Evaluation script literal extraction
  * 2. Official reference solution
+ * 2.5. Platform reference artifact (`rep_content.json`) for plain-text targets
  * 3. Full testcase lookup table
  * 4. AI code generation with anti-regression retry feedback
  */
 export const codeStrategy = {
   name: CHALLENGE_TYPE.CODE,
 
-  /** Executes the 4-tier solving cascade (checker -> reference -> lookup -> AI) for a programming stage. */
+  /** Executes the solving cascade (checker -> reference -> repContent -> lookup -> AI) for a stage. */
   async solve(ctx, { deps }) {
     const { key, model, signal } = ctx;
     const { answerSource } = deps;
+
+    // Skip server-side Office/document/check-dir challenges early to save grading attempts.
+    const skipReason = unsolvableReason(model);
+    if (skipReason) {
+      return { status: 'skipped', title: model.title, reason: skipReason };
+    }
 
     const brief = await answerSource.brief(key, model, signal);
     if (signal?.aborted) throw abortError();
@@ -205,6 +242,10 @@ export const codeStrategy = {
     };
 
     if (await tryReferenceTier(ctx, brief, getLookupPath, deps)) {
+      return { status: 'passed', title: model.title };
+    }
+
+    if (await tryRepContentTier(ctx, deps)) {
       return { status: 'passed', title: model.title };
     }
 

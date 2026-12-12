@@ -1,3 +1,6 @@
+const UTF8_DECODER = new TextDecoder();
+const STRICT_UTF8_DECODER = new TextDecoder('utf-8', { fatal: true });
+
 const HTML_ENTITIES = Object.freeze({
   amp: '&',
   lt: '<',
@@ -108,4 +111,29 @@ export async function mapWithConcurrency(items, limit, worker, signal = null) {
   await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
   if (signal?.aborted) throw abortError();
   return results;
+}
+
+/**
+ * Decodes a base64 payload into UTF-8 text.
+ *
+ * When `rejectBinary` is `true` (default), returns `null` for empty/invalid inputs, payloads
+ * containing NUL bytes, or invalid UTF-8 byte sequences. When `rejectBinary` is `false`, returns
+ * `''` for empty/invalid inputs and performs lenient UTF-8 decoding.
+ */
+export function decodeBase64Text(base64, { rejectBinary = true } = {}) {
+  if (typeof base64 !== 'string' || !base64) return rejectBinary ? null : '';
+  let bytes;
+  try {
+    const binary = atob(base64);
+    bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+  } catch {
+    return rejectBinary ? null : '';
+  }
+  if (!rejectBinary) return UTF8_DECODER.decode(bytes);
+  if (bytes.includes(0)) return null;
+  try {
+    return STRICT_UTF8_DECODER.decode(bytes);
+  } catch {
+    return null;
+  }
 }
