@@ -89,6 +89,7 @@
         <div class="tabs" role="tablist" aria-label="设置分类">
           <button type="button" class="tab" id="tab-general" role="tab" aria-controls="pane-general" aria-selected="true">常规设置</button>
           <button type="button" class="tab" id="tab-ai" role="tab" aria-controls="pane-ai" aria-selected="false" tabindex="-1">AI 模型</button>
+          <button type="button" class="tab" id="tab-dev" role="tab" aria-controls="pane-dev" aria-selected="false" tabindex="-1">开发者</button>
         </div>
         <div id="pane-general" role="tabpanel" aria-labelledby="tab-general">
           <form class="card pane" id="generalForm" novalidate>
@@ -232,6 +233,82 @@
               <button type="button" id="resetAi">恢复默认</button>
               <button type="button" id="testAi">测试连接</button>
               <button type="submit" class="main" id="saveAi">保存配置</button>
+            </div>
+          </form>
+        </div>
+        <div id="pane-dev" role="tabpanel" aria-labelledby="tab-dev" hidden>
+          <form class="card pane" id="devForm" novalidate>
+            <div class="setting-section">
+              <div class="section-head"><span class="section-title">扫描与重做</span></div>
+              <p id="devState" class="muted" role="status"></p>
+              <div class="check-list">
+                <label class="check-card">
+                  <input type="checkbox" id="devScanCompleted" name="devScanCompleted">
+                  <span class="check-body">
+                    <span class="check-title">扫描已完成作业与关卡</span>
+                    <span class="setting-hint">作业列表与关卡链中保留已通过、已提交的题目，方便调试和复测。</span>
+                  </span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" id="devRedoCompleted" name="devRedoCompleted">
+                  <span class="check-body">
+                    <span class="check-title">重做已通过/已提交的题目</span>
+                    <span class="setting-hint">忽略已有通过或提交标记，重新生成、写入并提交评测（建议配合上方扫描开关）。</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-section">
+              <div class="section-head"><span class="section-title">策略与执行控制</span></div>
+              <div class="check-list">
+                <label class="check-card">
+                  <input type="checkbox" id="devForceAi" name="devForceAi">
+                  <span class="check-body">
+                    <span class="check-title">强制使用 AI 作答</span>
+                    <span class="setting-hint">跳过参考答案、参考文本与用例查表，直接调用 AI 生成（需开启 AI 兜底并配置模型）。</span>
+                  </span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" id="devIgnoreUnsolvable" name="devIgnoreUnsolvable">
+                  <span class="check-body">
+                    <span class="check-title">忽略不可解预检</span>
+                    <span class="setting-hint">不提前跳过文档、服务端校验目录等关卡，强制进入策略尝试。</span>
+                  </span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" id="devKeepContainer" name="devKeepContainer">
+                  <span class="check-body">
+                    <span class="check-title">结束后保留实验环境</span>
+                    <span class="setting-hint">任务结束或中止时不自动释放容器实例，便于手动排查环境状态。</span>
+                  </span>
+                </label>
+                <label class="check-card">
+                  <input type="checkbox" id="devSkipCommonAttachment" name="devSkipCommonAttachment">
+                  <span class="check-body">
+                    <span class="check-title">图文作业不上传附件</span>
+                    <span class="setting-hint">跳过 OSS 附件直传步骤，仅提交正文内容。</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="setting-section">
+              <div class="section-head"><span class="section-title">调试日志</span></div>
+              <div class="check-list">
+                <label class="check-card">
+                  <input type="checkbox" id="devVerboseLog" name="devVerboseLog">
+                  <span class="check-body">
+                    <span class="check-title">输出详细调试日志</span>
+                    <span class="setting-hint">在运行日志中展示题型分类、容器地址、字节数、脚本改写与附件详情。</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="resetDev">恢复默认</button>
+              <button type="submit" class="main" id="saveDev">保存设置</button>
             </div>
           </form>
         </div>

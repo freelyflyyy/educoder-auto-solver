@@ -32,7 +32,10 @@ export const Model = {
   read(detail) {
     const challenge = detail.challenge || {};
     const game = detail.game || {};
-    const env = (detail.shixun_environments || [])[0] || {};
+    // A challenge may attach multiple environments (e.g. tab=8 text view + tab=3 container);
+    // prefer tab_type === 3 so container grading and scripts remain accessible.
+    const envs = Array.isArray(detail.shixun_environments) ? detail.shixun_environments : [];
+    const env = envs.find(item => Number(item?.tab_type) === 3) || envs[0] || {};
     const questions = (detail.chooses || [])
       .filter(item => Array.isArray(item.challenge_question) && item.challenge_question.length > 0)
       .map(item => ({
@@ -63,6 +66,8 @@ export const Model = {
         .filter(item => !item.is_invisible && item.input !== undefined)
         .map(item => ({ input: item.input, output: item.output })),
       paths,
+      // False indicates the stage only accepts document/work submissions without a code-file channel.
+      withCodeFile: challenge.with_code_file !== false,
       linuxEnv,
       unity,
       env,

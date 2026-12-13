@@ -1,6 +1,6 @@
 const EDU_SECTION_RE = /^(.*?)\/(?:classrooms|tasks|shixuns|myshixuns)(?:\/|$)/;
-const EDU_API_ENTRY_RE = /^(https?:\/\/[^?#]+?\/api)\/(?:myshixuns\/[^?#]*\.json|shixuns\/[^?#]*\.json|courses\/[^/?#]+\/homework_commons\.json|tasks\/[^/?#]+(?:\/(?:choose_build|rep_content|get_answer_info|check_test_sets|game_build))?\.json|users\/get_user_info\.json)(?:$|\?)/i;
-const EDU_PATH_HINT_RE = /(?:^|\/)(?:classrooms\/[^/]+\/shixun_homework(?:\/|$)|myshixuns\/[A-Za-z0-9_-]+(?:\/|$)|tasks\/[A-Za-z0-9_-]+\/\d+\/[A-Za-z0-9_-]+(?:\/|$))/;
+const EDU_API_ENTRY_RE = /^(https?:\/\/[^?#]+?\/api)\/(?:myshixuns\/[^?#]*\.json|shixuns\/[^?#]*\.json|courses\/[^/?#]+\/homework_commons\.json|homework_commons\/[^?#]*\.json|buckets\/[^?#]*\.json|tasks\/[^/?#]+(?:\/(?:choose_build|rep_content|get_answer_info|check_test_sets|game_build))?\.json|users\/get_user_info\.json)(?:$|\?)/i;
+const EDU_PATH_HINT_RE = /(?:^|\/)(?:classrooms\/[^/]+\/(?:shixun_homework|common_homework)(?:\/|$)|myshixuns\/[A-Za-z0-9_-]+(?:\/|$)|tasks\/[A-Za-z0-9_-]+\/\d+\/[A-Za-z0-9_-]+(?:\/|$))/;
 const EDU_COOKIE_RE = /(?:^|;\s*)(?:_educoder_session|autologin_trustie|_trustie_session)=/;
 
 const cachedApiByOrigin = new Map();

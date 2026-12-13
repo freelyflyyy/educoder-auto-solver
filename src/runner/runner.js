@@ -47,24 +47,34 @@ export function createRunner({
       && store.state.course.name !== courseId
       ? store.state.course.name
       : '';
+    const includeCompleted = Boolean(prefs.data?.devScanCompleted);
     const [courseName, rawWorks] = await Promise.all([
       cachedCourseName || scanner.courseName(courseId, signal),
-      scanner.homeworkList(courseId, signal),
+      scanner.homeworkList(courseId, signal, { includeCompleted }),
     ]);
     if (signal.aborted) throw abortError();
     store.setCourse({ id: courseId, name: courseName });
 
-    const pinned = route.homeworkId();
-    const jobs = rawWorks.map(work => ({
-      id: work.homework_id,
-      name: norm(work.name),
-      shixun: work.shixun_identifier,
-      total: pinned
-        ? Number(work.challenge_count) || 0
-        : Number(work.challenge_count) - Number(work.finished_challenge_count),
-      passed: 0,
-      status: 'pending',
-    }));
+    // Pin single-assignment routes (shixun/common/task); classroom lists scan all pending works.
+    const pinned = route.isTask() || route.isHomeworkPage?.() ? route.homeworkId() : 0;
+    const jobs = rawWorks.map(work => {
+      const kind = work.kind || (work.shixun_identifier ? 'shixun' : 'common');
+      const total = kind === 'common'
+        ? 1
+        : pinned || includeCompleted
+          ? Number(work.challenge_count) || 0
+          : Number(work.challenge_count) - Number(work.finished_challenge_count);
+      return {
+        id: work.homework_id,
+        courseId,
+        name: norm(work.name),
+        shixun: work.shixun_identifier,
+        kind,
+        total,
+        passed: 0,
+        status: 'pending',
+      };
+    });
     store.setJobs(jobs);
 
     if (!jobs.length) {
@@ -90,14 +100,16 @@ export function createRunner({
     let done = 0;
     store.setScanProgress(0, jobs.length);
 
+    const includeCompleted = Boolean(prefs.data?.devScanCompleted);
     const perJob = await mapWithConcurrency(jobs, TIMING.scanConcurrency, async job => {
       if (signal.aborted) throw abortError();
       let items = [];
       try {
         items = await scanner.chain(
-          { ...job, homework_id: job.id, shixun_identifier: job.shixun },
+          { ...job, homework_id: job.id, shixun_identifier: job.shixun, kind: job.kind },
           store.state.course.id,
           signal,
+          { includeCompleted },
         );
         store.updateJob(job.id, target => {
           target.total = items.length;
@@ -122,10 +134,12 @@ export function createRunner({
     if (outcome.status === 'passed') {
       store.markJobPassed(item.homeworkId);
       store.recordResult('passed', item);
-      store.addLog(
-        outcome.alreadyPassed ? `✓ ${label}　此前已通过` : `✓ ${label}　评测通过`,
-        MSG_LEVEL.SUCCESS,
-      );
+      const passLabel = outcome.alreadyPassed
+        ? '此前已通过'
+        : outcome.submitted
+          ? '已提交'
+          : '评测通过';
+      store.addLog(`✓ ${label}　${passLabel}`, MSG_LEVEL.SUCCESS);
     } else if (outcome.status === 'skipped') {
       store.recordResult('skipped', item, outcome.reason);
       store.addLog(`⏭ ${label}　已跳过：${outcome.reason}`, MSG_LEVEL.WARN);

@@ -1,5 +1,5 @@
 import { MSG_LEVEL } from '../core/constants.js';
-import { Prefs } from '../config/prefs.js';
+import { DEV_PREF_KEYS, Prefs } from '../config/prefs.js';
 import { AiSettings } from '../config/ai-settings.js';
 import { TemplateCache } from '../config/template-cache.js';
 import { AiClient } from '../ai/client.js';
@@ -19,6 +19,7 @@ export function createSettingsPanel({
     els: null,
     general: null,
     ai: null,
+    dev: null,
     locked: false,
     testing: false,
     lastSyncLocked: null,
@@ -30,12 +31,16 @@ export function createSettingsPanel({
       this.els = {
         generalForm: $('generalForm'),
         aiForm: $('aiForm'),
+        devForm: $('devForm'),
         aiBase: $('aiBase'),
         aiModel: $('aiModel'),
         aiThinking: $('aiThinking'),
         aiSampling: $('aiSampling'),
         aiExtra: $('aiExtra'),
         aiState: $('aiState'),
+        devState: $('devState'),
+        devScanCompleted: $('devScanCompleted'),
+        devRedoCompleted: $('devRedoCompleted'),
         samplingFields: $('samplingFields'),
         samplingChoice: $('samplingChoice'),
         temperatureField: $('temperatureField'),
@@ -45,24 +50,49 @@ export function createSettingsPanel({
         samplingHint: $('samplingHint'),
         resetGeneral: $('resetGeneral'),
         resetAi: $('resetAi'),
+        resetDev: $('resetDev'),
         testAi: $('testAi'),
         clearTpl: $('clearTpl'),
         save: $('save'),
         saveAi: $('saveAi'),
+        saveDev: $('saveDev'),
       };
       this.general = this.els.generalForm;
       this.ai = this.els.aiForm;
+      this.dev = this.els.devForm;
 
       for (const el of [this.els.aiBase, this.els.aiModel, this.els.aiThinking, this.els.aiSampling]) {
         el.addEventListener('input', () => this.renderSampling());
+      }
+
+      if (this.dev) {
+        this.dev.addEventListener('change', event => {
+          if (event?.target === this.els.devRedoCompleted && this.els.devRedoCompleted?.checked && this.els.devScanCompleted) {
+            this.els.devScanCompleted.checked = true;
+          }
+          this.renderDevState();
+        });
+        this.dev.onsubmit = event => {
+          event.preventDefault();
+          if (this.locked) return;
+          try {
+            const saved = prefs.save({ ...(prefs.data || prefs.defaults), ...this.read(this.dev) });
+            this.write(this.dev, saved);
+            this.renderDevState();
+            returnToWork();
+            notify('开发者选项已保存', MSG_LEVEL.SUCCESS);
+          } catch (error) {
+            notify(`保存失败：${error.message}`, MSG_LEVEL.ERROR);
+          }
+        };
       }
 
       this.general.onsubmit = event => {
         event.preventDefault();
         if (this.locked) return;
         try {
-          prefs.save(this.read(this.general));
-          this.write(this.general, prefs.data);
+          const saved = prefs.save({ ...(prefs.data || prefs.defaults), ...this.read(this.general) });
+          this.write(this.general, saved);
           returnToWork();
           notify('常规设置已保存', MSG_LEVEL.SUCCESS);
         } catch (error) {
@@ -86,11 +116,22 @@ export function createSettingsPanel({
         }
       };
 
-      this.els.resetGeneral.onclick = () => this.restore(this.general, prefs.defaults);
+      this.els.resetGeneral.onclick = () => {
+        const generalDefaults = { ...prefs.defaults };
+        for (const key of DEV_PREF_KEYS) delete generalDefaults[key];
+        this.restore(this.general, generalDefaults);
+      };
       this.els.resetAi.onclick = () => {
         this.restore(this.ai, aiSettings.defaults);
         this.renderSampling();
       };
+      if (this.els.resetDev && this.dev) {
+        this.els.resetDev.onclick = () => {
+          const devDefaults = Object.fromEntries(DEV_PREF_KEYS.map(key => [key, prefs.defaults[key]]));
+          this.restore(this.dev, devDefaults);
+          this.renderDevState();
+        };
+      }
       this.els.testAi.onclick = () => this.testAi();
       this.els.clearTpl.onclick = () => {
         templateCache.clear();
@@ -101,6 +142,10 @@ export function createSettingsPanel({
     },
     load() {
       this.write(this.general, prefs.data);
+      if (this.dev) {
+        this.write(this.dev, prefs.data);
+        this.renderDevState();
+      }
       const config = aiSettings.load();
       const { flash, thinking } = aiSettings.modelOptions(config);
       if (flash && thinking) config.topP = Math.max(0.95, config.topP);
@@ -171,8 +216,22 @@ export function createSettingsPanel({
       els.clearTpl.disabled = locked;
       els.saveAi.disabled = locked || testing;
       els.resetAi.disabled = locked || testing;
+      if (els.saveDev) els.saveDev.disabled = locked;
+      if (els.resetDev) els.resetDev.disabled = locked;
       els.testAi.disabled = locked;
       els.testAi.setAttribute('aria-disabled', String(testing));
+    },
+    renderDevState() {
+      const indicator = this.els.devState;
+      if (!indicator || !this.dev) return;
+      const values = this.read(this.dev);
+      const count = typeof prefs.devCount === 'function'
+        ? prefs.devCount(values)
+        : DEV_PREF_KEYS.filter(key => values[key] === true).length;
+      indicator.textContent = count
+        ? `已启用 ${count} 项开发者选项（变更在点击保存后生效）`
+        : '当前为默认模式（全部开发者选项已关闭）';
+      indicator.className = count ? MSG_LEVEL.WARN : 'muted';
     },
     renderAiState() {
       const indicator = this.els.aiState;

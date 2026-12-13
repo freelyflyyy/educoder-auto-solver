@@ -42,6 +42,7 @@ test('Prefs normalizes, persists, and validates SSH readiness', async () => {
     const initial = prefs.load();
     assert.deepEqual(initial, prefs.defaults);
     assert.equal(prefs.sshReady(), false);
+    assert.equal(prefs.devCount(), 0);
 
     const saved = prefs.save({
       delay: 7,
@@ -52,6 +53,9 @@ test('Prefs normalizes, persists, and validates SSH readiness', async () => {
       aiFallback: true,
       sshBase: ' https://ssh.example.workers.dev ',
       sshKey: ' 1234567890abcdef ',
+      devScanCompleted: true,
+      devForceAi: 'invalid',
+      devVerboseLog: true,
     });
     assert.deepEqual(saved, {
       delay: 1,
@@ -62,8 +66,16 @@ test('Prefs normalizes, persists, and validates SSH readiness', async () => {
       aiFallback: true,
       sshBase: 'https://ssh.example.workers.dev',
       sshKey: '1234567890abcdef',
+      devScanCompleted: true,
+      devRedoCompleted: false,
+      devForceAi: false,
+      devIgnoreUnsolvable: false,
+      devKeepContainer: false,
+      devSkipCommonAttachment: false,
+      devVerboseLog: true,
     });
     assert.equal(prefs.sshReady(), true);
+    assert.equal(prefs.devCount(), 2);
 
     const reloaded = createPrefs().load();
     assert.deepEqual(reloaded, saved);

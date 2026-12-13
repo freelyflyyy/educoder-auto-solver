@@ -166,6 +166,16 @@ test('Model.read normalizes choices, strict image/* filtering, unity, and linuxE
     assert.equal(Model.read({ shixun_environments: [{ tab_type: 1 }], mirror_name: 'Office-VNC' }).linuxEnv, false);
     assert.equal(Model.read({ shixun_environments: [{ tab_type: 4 }], mirror_name: 'Word-VNC' }).linuxEnv, false);
     assert.equal(Model.read({ shixun_environments: [], mirror_name: 'StarUML-VNC' }).linuxEnv, true);
+
+    // Prefer tab_type=3 when multiple environments exist and track with_code_file flag
+    const multiEnv = Model.read({
+      shixun_environments: [{ tab_type: 8 }, { tab_type: 3 }],
+      challenge: { with_code_file: false },
+    });
+    assert.equal(multiEnv.linuxEnv, true);
+    assert.equal(multiEnv.env.tab_type, 3);
+    assert.equal(multiEnv.withCodeFile, false);
+    assert.equal(Model.read({ challenge: {} }).withCodeFile, true);
   });
 });
 

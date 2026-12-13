@@ -72,7 +72,7 @@ function createMockDomEnv() {
         const tag = /<([a-z0-9-]+)[^>]*\bid="${id}"/i.exec(this._rawHtml)?.[1] || 'div';
         const el = new MockElement(tag);
         el.id = id;
-        if (id === 'panel' || id === 'summary' || id === 'settings' || id === 'scanState' || id === 'toast' || id === 'pane-ai' || id === 'samplingHint') {
+        if (id === 'panel' || id === 'summary' || id === 'settings' || id === 'scanState' || id === 'toast' || id === 'pane-ai' || id === 'pane-dev' || id === 'samplingHint') {
           el.hidden = true;
         }
         const nameMatch = new RegExp(`id="${id}"[^>]*name="([^"]+)"`).exec(this._rawHtml);
@@ -95,6 +95,13 @@ function createMockDomEnv() {
         for (const id of ['aiBase', 'aiModel', 'aiKey', 'aiVision', 'aiTokens', 'aiTimeout', 'aiThinking', 'aiThinkLevel', 'aiSampling', 'aiTemperature', 'aiTopP', 'aiFreq', 'aiPres', 'aiJsonMode', 'aiExtra', 'aiPrompt']) {
           const child = this._byId.get(id);
           if (child) { child.parentNode = ai; ai.children.push(child); }
+        }
+      }
+      const dev = this._byId.get('devForm');
+      if (dev) {
+        for (const id of ['devScanCompleted', 'devRedoCompleted', 'devForceAi', 'devIgnoreUnsolvable', 'devKeepContainer', 'devSkipCommonAttachment', 'devVerboseLog']) {
+          const child = this._byId.get(id);
+          if (child) { child.parentNode = dev; dev.children.push(child); }
         }
       }
       const dock = new MockElement('div');
@@ -209,7 +216,7 @@ test('Built educoder-auto-solver.user.js matches buildUserscript() output and me
 
   const meta = readFileSync(path.join(ROOT_DIR, 'src/metadata.txt'), 'utf8');
   assert.ok(disk.startsWith(meta), 'metadata header must match src/metadata.txt verbatim');
-  assert.ok(disk.includes('// @version      1.3.0'));
+  assert.ok(disk.includes('// @version      1.4.0'));
   assert.ok(disk.includes('// @grant        GM_xmlhttpRequest'));
   assert.ok(disk.includes('// @match        https://*/*'));
   assert.ok(!disk.includes('https://data.educoder.net/api'));
@@ -220,6 +227,8 @@ test('Built educoder-auto-solver.user.js matches buildUserscript() output and me
 
   for (const requiredId of [
     'pill', 'pillCount', 'panel', 'status', 'gear', 'hide', 'work', 'summary', 'settings',
+    'tab-dev', 'pane-dev', 'devForm', 'devState', 'devScanCompleted', 'devRedoCompleted',
+    'devForceAi', 'devIgnoreUnsolvable', 'devKeepContainer', 'devSkipCommonAttachment', 'devVerboseLog',
     'course', 'current', 'metric', 'bar', 'rescan', 'scanState', 'rows', 'logs', 'start', 'stop',
     'again', 'retry', 'generalForm', 'aiForm', 'toast',
   ]) {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         头歌自动答题助手
 // @namespace    edu-helper.local
-// @version      1.3.0
+// @version      1.4.0
 // @author       如风
 // @description  头歌实训纯接口自动化：扫描 → 队列 → 逐关答题，全程不跳页
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAQKADAAQAAAABAAAAQAAAAABGUUKwAAAF1ElEQVR4Ae1beWwVRRj/bVuOnjyttbVSaa1QNB4ttB6ExiIRPLBpQtJCNHj9Y62CGAxRhECIQv9orFVoSI1KTEzB9DAC1gOkEYjWatE2toVXS6X0ooXeJG1f1/kWd7Pv9R27723f233lSzYzu/N9M9/vtzOzM7MzwA2Z2QxwauDX1vKz5kdgNQKwihmmMttEdpk4DrPV5KOVLs9jjOXVz64WHqjFJL5vH8R3qancuNIyFBHQWsebQsLwBjjkMbC3KM3cF3qMlF7w2Dc6jMKEFI7IcSouCegy8zlMqYgBv9VpTjpLZET0sFqxMeYu7pAz1wIcJR4+zAd2t/D7AziUGg08YSKfyXfCQFgc4bRbA8jg0aU4xBLXOjI00nNWE8qqf0dOdjZnsfXbLgHEGkvItVU28j0joTg6kXvVFsMUAqjNU9WxVfSH+0ke62z7BCsChN4+HM1GbPNKXhB1jKNDSJJ/Haw6QfrU+St4IoiwCZ9zGVtSDaBBTpwJHUxJ1995me9uRWmccLEfseJgSaoBNMLzJvihwRGUfFiOo2U/uwXEXSPCKIxm/89AIoCGt+5m6o7d0OAoPimqRPmXJ9wx98xGhlUigLUFGtt7XTov9Xq9TDlWiQDmBU1svC59lwfQar7k7XIlrHICTN72Qizv43ynw3VRTctQwioRwDoHn0xpCdWpE2fx7qZ96Osd0BKkw7zkWCUCHGp7KeGHI78iK/1N7NpyAHU1TV4qFQjyWkkKChobG8exitPCFZ8Yi5znH0dmTgaCghxO5hTk6lxFNzXA1s0LLR3I33EQzz61DXW/Ndsma3avWwJEhERE3nN7UVn6k/hI09DnTSAyah6S05IwMnwNPV1X0NbSCYtl0gqkZcKCPds+Q2SUCekrU6zSPL3xOQEJC2/H+x+9JuEYH5tAw1kzjh+rQdXXZ0AjRlF2by1BxckChIYFi488DnXXBGbNDkLKg4uxZecGVFQXYMMraxDAFihIBq4O46svfvQYtDwD3REgdy48IhR5b2Wj6OBWhIWHCElVlaflKh7HdU2AiC5t2T3YXZjL5vMcGzZ3oLvzipjkcWgIAgjlsowHkLFqqQD4fGObx8DFDAxDADn89Np0we/L3S7/d4j4XIaGImDBnTECoNGRay6BKVUwFAFzg+cIuMRQKUhneoYigAZLJDdHRjjDpCrNUAR0tl9fPUq6N14VSGfKhiKg+e82xMRGInZ+lDNMqtIMRQAtnKzOfEQVQFfKhiHA3HwRTQ2tyFq/whUmVemGIaC3px8v5GZqWv2JKZ/PBpW+rofT7wNdWothaoDWwMX8pr0G0ErvL9V/obHhAq72DSIkdC7uSIjB/UsWij74NJw2AqjNHvigDEfLT4FWdPQq00LAmZN/Yidb3qYFDL2L5gQc/7YG2zftn7Kup1ciNO0Ezzf9ix2bi1WBDwycvjV/JaRrSkD+9s8xMa6uvUdFS7/plPiruY5mBPxzrh31f5hVO7jkobtV22hpoBkBjfWtqv2ifwIrn0xTbaelgUQA2ztDG4/dloGBEdW27+x5GVoubih1QI5VIoAZe7TQFrcgWmn5gt7b772I5SuSVdloqCxhlRPQ4kkBNE6Pi3dNwrybwlBQshlZ67Sd1an0XcIqEcC2ktaqzMRKnf7oFH66BYsdrNYEh8zB+peeQGnVXix/TNv/e1aOKLiRY73+z4kZdZ3j1wQE4hsF9i5V6uvMoE5xZGgUEaYwNva/Dcmpi0Ak6UEmLXgmZhF3hHyRCJjxGyWFnZPspIUe3tC0+sAwirtEqRypD6AbOmZCG4op7o9C2AijHJsVAbSLmnUQG+UK/hQnbPKd4oTNigB6QPvpmWIxxf1JCJPtWQHCN4UAesiOl7zODMoo7g9CWAiTPSx2CaCzNXTGxh9qAmFwdF6ICJE+g/bYoWcz9ticSAi1Gzpmwk9iF+tFvb+1W3REYUg+kq/ks702b5uNyxogN/DHo7NyfDfiM5GB/wCnrr/cYlI1tAAAAABJRU5ErkJggg==
@@ -21,8 +21,8 @@
   // --- src/core/site.js ---
   const mod_core_site = (() => {
     const EDU_SECTION_RE = /^(.*?)\/(?:classrooms|tasks|shixuns|myshixuns)(?:\/|$)/;
-    const EDU_API_ENTRY_RE = /^(https?:\/\/[^?#]+?\/api)\/(?:myshixuns\/[^?#]*\.json|shixuns\/[^?#]*\.json|courses\/[^/?#]+\/homework_commons\.json|tasks\/[^/?#]+(?:\/(?:choose_build|rep_content|get_answer_info|check_test_sets|game_build))?\.json|users\/get_user_info\.json)(?:$|\?)/i;
-    const EDU_PATH_HINT_RE = /(?:^|\/)(?:classrooms\/[^/]+\/shixun_homework(?:\/|$)|myshixuns\/[A-Za-z0-9_-]+(?:\/|$)|tasks\/[A-Za-z0-9_-]+\/\d+\/[A-Za-z0-9_-]+(?:\/|$))/;
+    const EDU_API_ENTRY_RE = /^(https?:\/\/[^?#]+?\/api)\/(?:myshixuns\/[^?#]*\.json|shixuns\/[^?#]*\.json|courses\/[^/?#]+\/homework_commons\.json|homework_commons\/[^?#]*\.json|buckets\/[^?#]*\.json|tasks\/[^/?#]+(?:\/(?:choose_build|rep_content|get_answer_info|check_test_sets|game_build))?\.json|users\/get_user_info\.json)(?:$|\?)/i;
+    const EDU_PATH_HINT_RE = /(?:^|\/)(?:classrooms\/[^/]+\/(?:shixun_homework|common_homework)(?:\/|$)|myshixuns\/[A-Za-z0-9_-]+(?:\/|$)|tasks\/[A-Za-z0-9_-]+\/\d+\/[A-Za-z0-9_-]+(?:\/|$))/;
     const EDU_COOKIE_RE = /(?:^|;\s*)(?:_educoder_session|autologin_trustie|_trustie_session)=/;
 
     const cachedApiByOrigin = new Map();
@@ -194,7 +194,7 @@
 
   // --- src/core/constants.js ---
   const mod_core_constants = (() => {
-    const VERSION = '1.3.0';
+    const VERSION = '1.4.0';
     const AK = 'e9dd5b4322f9f7d83d009de9bfa100c3';
     const SK = '2e3da06ae26ba9f76a5d8d355746f2fe';
 
@@ -420,6 +420,16 @@
     const { STORAGE_KEYS } = mod_core_constants;
     const { numericSetting, readStoredObject } = mod_core_utils;
 
+    const DEV_PREF_KEYS = Object.freeze([
+      'devScanCompleted',
+      'devRedoCompleted',
+      'devForceAi',
+      'devIgnoreUnsolvable',
+      'devKeepContainer',
+      'devSkipCommonAttachment',
+      'devVerboseLog',
+    ]);
+
     const PREF_DEFAULTS = Object.freeze({
       delay: 1,
       auto: false,
@@ -429,10 +439,18 @@
       aiFallback: false,
       sshBase: '',
       sshKey: '',
+      devScanCompleted: false,
+      devRedoCompleted: false,
+      devForceAi: false,
+      devIgnoreUnsolvable: false,
+      devKeepContainer: false,
+      devSkipCommonAttachment: false,
+      devVerboseLog: false,
     });
 
     /**
-     * Creates a persistent user preferences store for execution behavior, AI fallback, and remote SSH gateway parameters.
+     * Creates a persistent user preferences store for execution behavior, AI fallback,
+     * remote SSH gateway parameters, and developer overrides.
      */
     function createPrefs() {
       return {
@@ -452,6 +470,13 @@
             aiFallback: values.aiFallback === true,
             sshBase: typeof values.sshBase === 'string' ? values.sshBase.trim() : '',
             sshKey: typeof values.sshKey === 'string' ? values.sshKey.trim() : '',
+            devScanCompleted: values.devScanCompleted === true,
+            devRedoCompleted: values.devRedoCompleted === true,
+            devForceAi: values.devForceAi === true,
+            devIgnoreUnsolvable: values.devIgnoreUnsolvable === true,
+            devKeepContainer: values.devKeepContainer === true,
+            devSkipCommonAttachment: values.devSkipCommonAttachment === true,
+            devVerboseLog: values.devVerboseLog === true,
           };
         },
         load() {
@@ -464,6 +489,10 @@
           this.data = data;
           return data;
         },
+        /** Counts how many developer override flags are currently enabled. */
+        devCount(cfg = this.data) {
+          return DEV_PREF_KEYS.reduce((count, key) => count + (cfg?.[key] === true ? 1 : 0), 0);
+        },
         /** Checks whether a valid HTTP(S) SSH gateway endpoint and >=16-char API key are configured. */
         sshReady(cfg = this.data) {
           const { sshBase, sshKey } = cfg || {};
@@ -474,7 +503,7 @@
     }
 
     const Prefs = createPrefs();
-    return { createPrefs, Prefs };
+    return { DEV_PREF_KEYS, createPrefs, Prefs };
   })();
 
   // --- src/config/ai-settings.js ---
@@ -700,11 +729,23 @@
         const hit = location.pathname.match(/(?:^|\/)classrooms\/([^/]+)/);
         return hit ? hit[1] : '';
       },
+      /** Returns `true` when on a shixun homework detail route (`/shixun_homework/:id`). */
+      isShixunHomework(path = this.path()) {
+        return /\/shixun_homework\/\d+/.test(path);
+      },
+      /** Returns `true` when on a common text/attachment homework detail route (`/common_homework/:id`). */
+      isCommonHomework(path = this.path()) {
+        return /\/common_homework\/\d+/.test(path);
+      },
+      /** Returns `true` when on any pinned single-homework detail route (shixun or common). */
+      isHomeworkPage(path = this.path()) {
+        return this.isShixunHomework(path) || this.isCommonHomework(path);
+      },
       /** Returns `true` when the path points to an Educoder challenge stage page. */
       isTask(path = this.path()) { return /(?:^|\/)tasks\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path); },
       /** Extracts the homework identifier from the current route path or query parameters. */
       homeworkId() {
-        const hit = location.pathname.match(/\/shixun_homework\/(\d+)/);
+        const hit = location.pathname.match(/\/(?:shixun_homework|common_homework)\/(\d+)/);
         if (hit) return Number(hit[1]);
         if (this.isTask()) {
           const id = Number(this.keyOf().homeworkId);
@@ -1086,15 +1127,87 @@
           search: '',
         }), signal).then(data => data.courses || []);
       },
-      /** Fetches pending shixun homework items within a classroom course. */
-      homeworks(courseId, signal = null) {
-        return Http.get(withQuery(`/courses/${encodeURIComponent(courseId)}/homework_commons.json`, {
+      /**
+       * Fetches pending homework items within a classroom course across both shixun (`type=4`)
+       * and common text/attachment (`type=1`) tracks, tagging each item with `kind`.
+       *
+       * Propagates cancellation and auth (`401`) errors immediately; tolerates partial non-fatal
+       * branch failures as long as the other branch succeeds.
+       */
+      async homeworks(courseId, signal = null) {
+        if (signal?.aborted) throw abortError();
+        const fetchType = type => Http.get(withQuery(`/courses/${encodeURIComponent(courseId)}/homework_commons.json`, {
           limit: 100,
           status: 0,
           id: courseId,
-          type: 4,
+          type,
           order: 0,
-        }), signal).then(data => data.homeworks || []);
+        }), signal).then(data => data?.homeworks || []);
+
+        const [shixunRes, commonRes] = await Promise.allSettled([fetchType(4), fetchType(1)]);
+        for (const res of [shixunRes, commonRes]) {
+          if (res.status === 'rejected') {
+            if (isAbortError(res.reason) || signal?.aborted) throw abortError();
+            if (res.reason?.code === 401) throw res.reason;
+          }
+        }
+        if (shixunRes.status === 'rejected' && commonRes.status === 'rejected') {
+          throw shixunRes.reason;
+        }
+
+        const shixun = shixunRes.status === 'fulfilled' ? shixunRes.value : [];
+        const common = commonRes.status === 'fulfilled' ? commonRes.value : [];
+        return [
+          ...shixun.map(item => ({ ...item, kind: 'shixun' })),
+          ...common.map(item => ({ ...item, kind: 'common' })),
+        ];
+      },
+      /**
+       * Fetches common homework metadata (`homework_commons/{id}.json`), enriching or falling back
+       * to `student_works/new.json` when the primary endpoint redirects or omits submission flags.
+       */
+      async commonHomework(homeworkId, signal = null) {
+        if (signal?.aborted) throw abortError();
+        const id = encodeURIComponent(homeworkId);
+        let detail = null;
+        let primaryError = null;
+        try {
+          detail = await Http.get(withQuery(`/homework_commons/${id}.json`), signal);
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+          if (error?.code === 401) throw error;
+          primaryError = error;
+        }
+
+        const hasUsablePrimary = detail
+          && typeof detail === 'object'
+          && (detail.homework_id || detail.reference_answer !== undefined || detail.homework_name);
+        const missingWorkId = detail?.student_work_id === undefined && detail?.work_id === undefined;
+        const needsFallback = !hasUsablePrimary || detail.must_file === undefined || !detail.homework_name || missingWorkId;
+        if (!needsFallback) return detail;
+
+        let fallback = null;
+        try {
+          fallback = await Http.get(withQuery(`/homework_commons/${id}/student_works/new.json`), signal);
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+          if (error?.code === 401) throw error;
+          if (hasUsablePrimary) return detail;
+          throw primaryError || error;
+        }
+
+        if (!hasUsablePrimary) return fallback || null;
+        if (!fallback || typeof fallback !== 'object') return detail;
+        return {
+          ...fallback,
+          ...detail,
+          homework_name: detail.homework_name || fallback.homework_name || '',
+          course_id: detail.course_id || fallback.course_id || '',
+          description: detail.description || fallback.description || '',
+          reference_answer: detail.reference_answer ?? fallback.reference_answer ?? '',
+          student_work_id: detail.student_work_id || fallback.student_work_id || 0,
+          work_id: detail.work_id || fallback.work_id || 0,
+        };
       },
       /** Resolves the entry `game_identifier` for a shixun homework assignment. */
       entryGame(shixunId, homeworkId, signal = null) {
@@ -1111,6 +1224,39 @@
       /** Submits multiple-choice answers (`choose_build.json`) and returns grading feedback. */
       choose(gameId, body, signal = null) {
         return Http.post(withQuery(`/tasks/${encodeURIComponent(gameId)}/choose_build.json`), body, signal);
+      },
+      /** Fetches the encrypted STS credentials used to upload an attachment straight to OSS. */
+      attachmentToken(signal = null) {
+        return Http.get(withQuery('/buckets/get_attachment_token.json'), signal).then(data => data.data || '');
+      },
+      /**
+       * Submits a common text/attachment homework work with OSS callback attachment IDs (`att-...`)
+       * and body content (`description`).
+       */
+      submitWork(homeworkId, { coursesId, description, attachmentIds = [] }, signal = null) {
+        return Http.post(withQuery(`/homework_commons/${encodeURIComponent(homeworkId)}/student_works.json`), {
+          coursesId: String(coursesId ?? ''),
+          commonHomeworkId: String(homeworkId),
+          description: String(description ?? ''),
+          attachment_ids: attachmentIds,
+          type: 3,
+        }, signal);
+      },
+      /**
+       * Updates the text body and optional attachments of an existing common-homework work (`update_des.json`).
+       *
+       * Educoder rejects duplicate `student_works.json` posts once submitted, but permits
+       * updating `description` (and `attachment_ids` when re-uploaded) via this endpoint while editable.
+       */
+      updateWorkDescription(workId, description, attachmentIdsOrSignal = null, maybeSignal = null) {
+        const hasAttachmentsArg = Array.isArray(attachmentIdsOrSignal);
+        const attachmentIds = hasAttachmentsArg ? attachmentIdsOrSignal.filter(Boolean) : [];
+        const signal = hasAttachmentsArg ? maybeSignal : attachmentIdsOrSignal;
+        const body = { description: String(description ?? '') };
+        if (attachmentIds.length > 0) {
+          body.attachment_ids = attachmentIds;
+        }
+        return Http.post(withQuery(`/student_works/${encodeURIComponent(workId)}/update_des.json`), body, signal);
       },
       /** Fetches and decodes a base64-encoded repository file from the task workspace. */
       async readFile(gameId, homeworkId, path, signal = null) {
@@ -1215,28 +1361,71 @@
   // --- src/platform/scanner.js ---
   const mod_platform_scanner = (() => {
     const { abortError, isAbortError, norm } = mod_core_utils;
+    const { Prefs } = mod_config_prefs;
     const { Api } = mod_platform_api;
     const { Route } = mod_platform_route;
+
+    /** Normalizes `work.work_status` (array or string) into trimmed status labels. */
+    function normalizeWorkStatuses(work) {
+      const raw = work?.work_status;
+      if (Array.isArray(raw)) return raw.map(item => String(item || '').trim()).filter(Boolean);
+      const single = String(raw || '').trim();
+      return single ? [single] : [];
+    }
+
+    /** Returns `true` when an assignment in a classroom list has never been submitted yet. */
+    function isCommonPending(work) {
+      const statuses = normalizeWorkStatuses(work);
+      if (statuses.length === 0) return work?.un_commit_work === true;
+      return statuses.some(status => status.includes('提交作品') || status.includes('补交作品'));
+    }
+
+    /** Returns `true` when an assignment on a pinned homework page still allows submission or text editing. */
+    function isCommonEditable(work) {
+      const statuses = normalizeWorkStatuses(work);
+      if (statuses.length === 0) return work?.un_commit_work === true;
+      return statuses.some(status =>
+        status.includes('提交作品') || status.includes('补交作品') || status.includes('修改作品'));
+    }
 
     /**
      * Course assignment and bidirectional challenge chain scanner.
      */
-    function createScanner({ api = Api, route = Route } = {}) {
+    function createScanner({ api = Api, route = Route, prefs = Prefs } = {}) {
+      const shouldIncludeCompleted = options => options?.includeCompleted ?? Boolean(prefs?.data?.devScanCompleted);
+
       return {
-        /** Filters assignments that still have unfinished challenges. */
-        open(works) {
+        /** Filters assignments that still have pending shixun stages or unsubmitted common works. */
+        open(works, options = {}) {
+          const includeCompleted = shouldIncludeCompleted(options);
           return works.filter(work => {
+            if (work.kind === 'common') {
+              return includeCompleted || isCommonPending(work);
+            }
             const total = Number(work.challenge_count) || 0;
             const done = Number(work.finished_challenge_count) || 0;
+            if (includeCompleted) return total > 0 || Boolean(work.shixun_identifier);
             return total > 0 && done < total;
           });
         },
         /**
          * Traverses a challenge doubly-linked list (`prev_game` and `next_game`) concurrently
-         * in both directions from the entry game and returns unpassed challenges in sequential order.
+         * in both directions from the entry game and returns target challenges in sequential order.
          */
-        async chain(work, courseId, signal = null) {
+        async chain(work, courseId, signal = null, options = {}) {
           if (signal?.aborted) throw abortError();
+          const includeCompleted = shouldIncludeCompleted(options);
+          // Common homework has no stage chain; represent the whole assignment as one submission item.
+          if (work.kind === 'common') {
+            return [{
+              gameId: '',
+              common: true,
+              homeworkId: work.homework_id,
+              courseId,
+              title: norm(work.name) || '图文作业',
+              passed: false,
+            }];
+          }
           const entry = await api.entryGame(work.shixun_identifier, work.homework_id, signal);
           if (!entry) return [];
 
@@ -1285,7 +1474,7 @@
           }
 
           return ordered
-            .filter(item => !item.passed)
+            .filter(item => includeCompleted || !item.passed)
             .map(item => ({
               gameId: item.gameId,
               homeworkId: work.homework_id,
@@ -1293,19 +1482,24 @@
             }));
         },
         /** Resolves the list of target assignments covered by the current page route. */
-        async homeworkList(courseId, signal = null) {
+        async homeworkList(courseId, signal = null, options = {}) {
+          const includeCompleted = shouldIncludeCompleted(options);
           if (route.isTask()) {
             const key = route.keyOf();
             const works = await api.homeworks(key.courseId, signal);
             const one = works.find(work => Number(work.homework_id) === Number(key.homeworkId));
             return one ? [one] : [];
           }
-          const pinned = route.homeworkId();
+          // Pin single homework detail routes (shixun or common); only classroom lists scan all open works.
+          const pinned = route.isHomeworkPage?.() ? route.homeworkId() : 0;
           if (pinned) {
             const works = await api.homeworks(courseId, signal);
-            return works.filter(work => Number(work.homework_id) === pinned);
+            return works
+              .filter(work => Number(work.homework_id) === pinned)
+              // Allow editable common works (-> update_des.json), skipping read-only ones unless devScanCompleted is on.
+              .filter(work => work.kind !== 'common' || includeCompleted || isCommonEditable(work));
           }
-          if (courseId) return this.open(await api.homeworks(courseId, signal));
+          if (courseId) return this.open(await api.homeworks(courseId, signal), { includeCompleted });
           throw new Error('请先打开班级作业列表页、作业详情页或任意关卡');
         },
         async courseName(courseId, signal = null) {
@@ -1635,7 +1829,10 @@
       read(detail) {
         const challenge = detail.challenge || {};
         const game = detail.game || {};
-        const env = (detail.shixun_environments || [])[0] || {};
+        // A challenge may attach multiple environments (e.g. tab=8 text view + tab=3 container);
+        // prefer tab_type === 3 so container grading and scripts remain accessible.
+        const envs = Array.isArray(detail.shixun_environments) ? detail.shixun_environments : [];
+        const env = envs.find(item => Number(item?.tab_type) === 3) || envs[0] || {};
         const questions = (detail.chooses || [])
           .filter(item => Array.isArray(item.challenge_question) && item.challenge_question.length > 0)
           .map(item => ({
@@ -1666,6 +1863,8 @@
             .filter(item => !item.is_invisible && item.input !== undefined)
             .map(item => ({ input: item.input, output: item.output })),
           paths,
+          // False indicates the stage only accepts document/work submissions without a code-file channel.
+          withCodeFile: challenge.with_code_file !== false,
           linuxEnv,
           unity,
           env,
@@ -2854,6 +3053,7 @@
   const mod_solver_classifier = (() => {
     const CHALLENGE_TYPE = Object.freeze({
       UNITY: 'unity',
+      COMMON: 'common_homework',
       LINUX_ENV: 'linux_env',
       CHOICE: 'choice',
       CODE: 'code',
@@ -2869,6 +3069,9 @@
      * - `steps`: ordered list of strategy keys to execute for this challenge
      */
     function classifyChallenge(model) {
+      if (model.common) {
+        return { kind: CHALLENGE_TYPE.COMMON, steps: [CHALLENGE_TYPE.COMMON] };
+      }
       if (model.unity) {
         return { kind: CHALLENGE_TYPE.UNITY, steps: [CHALLENGE_TYPE.UNITY] };
       }
@@ -3042,6 +3245,9 @@
       if (tab === 4) {
         return 'Office 文档题，需手动完成';
       }
+      if (model?.withCodeFile === false) {
+        return '仅支持文档/作品提交，需手动完成';
+      }
       if (tab === 1 && paths.some(path => CHECKER_DIR.test(path))) {
         return '暂不支持自动作答，需手动完成';
       }
@@ -3064,6 +3270,20 @@
     const { createSshSession } = mod_ssh_session;
     const { createEvalContext } = mod_solver_evaluator;
     const { unsolvableReason } = mod_solver_mechanism;
+
+    /** Builds a lazy stage-scoped logger that emits a single `→ title` header on the first sub-log. */
+    function createStageLog(title, log) {
+      let announced = false;
+      return (message, level = MSG_LEVEL.INFO) => {
+        const text = String(message ?? '').replace(/^[\u3000\s]+/, '').trimEnd();
+        if (!text) return;
+        if (!announced) {
+          announced = true;
+          log(`→ ${title}`, MSG_LEVEL.INFO);
+        }
+        log(`　${text}`, level);
+      };
+    }
 
     /**
      * Isolated solving session scoped strictly to a single homework/assignment (`job`).
@@ -3105,18 +3325,36 @@
         /** Fetches challenge details, runs the classified strategy steps, and returns the stage outcome. */
         async solveStage(item, { log = () => {}, signal = null, onTitle = () => {}, onNotice = () => {} } = {}) {
           if (signal?.aborted) throw abortError();
-          let detail;
-          try {
-            detail = await deps.api.detail(item.gameId, item.homeworkId, signal);
-          } catch (error) {
-            if (isAbortError(error) || signal?.aborted) throw abortError();
-            return { status: 'skipped', reason: `无法读取关卡（${error.message}）` };
-          }
 
-          const challengeModel = deps.model.read(detail);
-          onTitle(challengeModel.title);
-          if (challengeModel.passed) {
-            return { status: 'passed', title: challengeModel.title, alreadyPassed: true };
+          const dev = deps?.prefs?.data || {};
+          let detail = null;
+          let challengeModel;
+          if (item.common) {
+            challengeModel = {
+              title: item.title || job?.name || '图文作业',
+              common: true,
+              paths: [],
+              questions: [],
+              env: {},
+              passed: false,
+            };
+            onTitle(challengeModel.title);
+          } else {
+            if (!item.gameId) {
+              return { status: 'skipped', title: item.title || '未命名关卡', reason: '缺少关卡标识' };
+            }
+            try {
+              detail = await deps.api.detail(item.gameId, item.homeworkId, signal);
+            } catch (error) {
+              if (isAbortError(error) || signal?.aborted) throw abortError();
+              return { status: 'skipped', reason: `无法读取关卡（${error.message}）` };
+            }
+
+            challengeModel = deps.model.read(detail);
+            onTitle(challengeModel.title);
+            if (challengeModel.passed && !dev.devRedoCompleted) {
+              return { status: 'passed', title: challengeModel.title, alreadyPassed: true };
+            }
           }
 
           const plan = classify(challengeModel);
@@ -3128,20 +3366,19 @@
             };
           }
 
-          const key = Object.freeze({ gameId: item.gameId, homeworkId: item.homeworkId });
+          const key = Object.freeze({
+            gameId: item.gameId || '',
+            homeworkId: item.homeworkId,
+            courseId: item.courseId || job?.courseId || '',
+          });
           const evalCtx = createEvalContext();
-
-          // Emit a single stage header on demand so multi-step / multi-tier logs stay grouped cleanly.
-          let stageAnnounced = false;
-          const stageLog = (message, level = MSG_LEVEL.INFO) => {
-            const text = String(message ?? '').replace(/^[\u3000\s]+/, '').trimEnd();
-            if (!text) return;
-            if (!stageAnnounced) {
-              stageAnnounced = true;
-              log(`→ ${challengeModel.title}`, MSG_LEVEL.INFO);
-            }
-            log(`　${text}`, level);
-          };
+          const stageLog = createStageLog(challengeModel.title, log);
+          if (dev.devVerboseLog) {
+            stageLog(
+              `[DEV] type=${plan.kind} tab=${challengeModel.env?.tab_type ?? '-'} paths=${challengeModel.paths.join(',') || '-'}`,
+              MSG_LEVEL.INFO,
+            );
+          }
 
           for (let i = 0; i < plan.steps.length; i += 1) {
             if (signal?.aborted) throw abortError();
@@ -3194,7 +3431,10 @@
               }
             }
           } finally {
-            if (typeof ssh?.destroy === 'function') {
+            if (deps?.prefs?.data?.devKeepContainer) {
+              if (ssh?.isOpen?.()) log('· 开发者模式：已保留实验环境不释放', MSG_LEVEL.INFO);
+              ssh?.close?.();
+            } else if (typeof ssh?.destroy === 'function') {
               await ssh.destroy({ log });
             } else {
               ssh?.close?.();
@@ -3493,15 +3733,18 @@
        */
       async solve(ctx, { session, state, deps }) {
         const { key, model, log, signal } = ctx;
+        const dev = deps?.prefs?.data || {};
 
         if (state.skipReason) {
           return { status: 'skipped', title: model.title, reason: state.skipReason };
         }
 
         // Skip server-side Office/document/check-dir challenges early to avoid leasing a container.
-        const skipReason = unsolvableReason(model);
-        if (skipReason) {
-          return { status: 'skipped', title: model.title, reason: skipReason };
+        if (!dev.devIgnoreUnsolvable) {
+          const skipReason = unsolvableReason(model);
+          if (skipReason) {
+            return { status: 'skipped', title: model.title, reason: skipReason };
+          }
         }
 
         const gradeOptions = {
@@ -3514,9 +3757,10 @@
         let detail = ctx.detail;
         let expected = await readExpected(detail, ctx, deps);
 
+        let pod = null;
         let reused = false;
         try {
-          ({ reused } = await ensureContainer(session, ctx, state));
+          ({ pod, reused } = await ensureContainer(session, ctx, state));
         } catch (error) {
           if (error.code === 'VNC_ONLY') {
             state.skipReason = '仅支持桌面操作，需手动完成';
@@ -3575,8 +3819,16 @@
           await writeAnswer(session.ssh, expected, { log, signal });
           answerWritten = true;
 
+          if (dev.devVerboseLog) {
+            const podLabel = pod?.host ? `${pod.host}:${pod.port}` : '-';
+            log(`[DEV] pod=${podLabel} expected=${expected.length}B`, MSG_LEVEL.INFO);
+          }
+
           // Rewrite shared-NFS workspace scripts as a second safeguard alongside the Python answer hook.
-          await rewriteCheckers(session.ssh, model, expected, { log, signal });
+          const rewritten = await rewriteCheckers(session.ssh, model, expected, { log, signal });
+          if (rewritten && dev.devVerboseLog) {
+            log(`[DEV] 已改写容器脚本 ${rewritten} 个`, MSG_LEVEL.INFO);
+          }
 
           const passed = await deps.evaluator.grade(detail, key, model, ctx.evalCtx, gradeOptions);
           if (passed) return { status: 'passed', title: model.title };
@@ -3597,11 +3849,15 @@
       },
 
       /** Destroys the job-scoped container instance once all stages of the homework have finished or aborted. */
-      async teardown({ session, state, log = () => {} }) {
+      async teardown({ session, state, deps, log = () => {} }) {
         if (state) {
           state.containerReady = false;
           state.pod = null;
           state.dirtyAnswerDir = false;
+        }
+        if (deps?.prefs?.data?.devKeepContainer) {
+          session.ssh?.close?.();
+          return;
         }
         await destroySession(session.ssh, log);
       },
@@ -3826,12 +4082,17 @@
     }
 
     /** Tier 3: Deterministic stdin/stdout lookup table synthesized from full test sets. */
-    async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluator }) {
+    async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluator, prefs }) {
       const { log, signal } = ctx;
       const cases = brief.cases || [];
       const lookupPath = cases.length ? await getLookupPath() : '';
       const usable = cases.length && lookupPath ? answerSource.casesUsable(cases) : { ok: false, why: '' };
-      if (!usable.ok) return false;
+      if (!usable.ok) {
+        if (usable.why && prefs?.data?.devVerboseLog) {
+          log(`[DEV] 跳过用例查表：${usable.why}`, MSG_LEVEL.INFO);
+        }
+        return false;
+      }
 
       log('已获取评测用例，正在写入…', MSG_LEVEL.INFO);
       if (await submitSource(ctx, evaluator, {
@@ -3937,17 +4198,25 @@
 
       /** Executes the solving cascade (checker -> reference -> repContent -> lookup -> AI) for a stage. */
       async solve(ctx, { deps }) {
-        const { key, model, signal } = ctx;
+        const { key, model, log, signal } = ctx;
         const { answerSource } = deps;
+        const dev = deps?.prefs?.data || {};
 
-        // Skip server-side Office/document/check-dir challenges early to save grading attempts.
-        const skipReason = unsolvableReason(model);
-        if (skipReason) {
-          return { status: 'skipped', title: model.title, reason: skipReason };
+        // Skip server-side Office/document/check-dir/no-code-channel challenges early to save grading attempts.
+        if (!dev.devIgnoreUnsolvable) {
+          const skipReason = unsolvableReason(model);
+          if (skipReason) {
+            return { status: 'skipped', title: model.title, reason: skipReason };
+          }
         }
 
         const brief = await answerSource.brief(key, model, signal);
         if (signal?.aborted) throw abortError();
+
+        if (dev.devForceAi) {
+          if (dev.devVerboseLog) log('[DEV] 强制跳过免 AI 捷径，直接调用 AI', MSG_LEVEL.INFO);
+          return solveWithAi(ctx, brief, deps);
+        }
 
         if (await tryCheckerTier(ctx, brief, deps)) {
           return { status: 'passed', title: model.title };
@@ -3977,12 +4246,540 @@
     return { codeStrategy };
   })();
 
+  // --- src/platform/oss.js ---
+  const mod_platform_oss = (() => {
+    /**
+     * Browser-side Aliyun OSS attachment uploader for Educoder common homework submissions.
+     *
+     * Decrypts AES-256-CBC STS credentials returned by `/buckets/get_attachment_token.json`,
+     * signs direct `PUT` uploads with OSS v1 HMAC-SHA1 signatures, and passes dynamic Educoder
+     * callback headers so the platform registers and returns an `att-*` attachment identifier.
+     */
+
+    const { abortError } = mod_core_utils;
+    const { resolveApiBase } = mod_core_site;
+
+    const STS_KEY = 'bf3c199c2470cb477d907b1e0917c17b';
+    const STS_IV = '5183666c72eec9e4';
+
+    /** Encodes a string into UTF-8 `Uint8Array` bytes. */
+    function utf8(text) {
+      return new TextEncoder().encode(String(text ?? ''));
+    }
+
+    /** Encodes an `ArrayBuffer` or `Uint8Array` into Base64 in safe chunks. */
+    function toBase64(buffer) {
+      const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(binary);
+    }
+
+    /** Encodes a UTF-8 string (including non-ASCII filenames) into Base64 safely. */
+    function encodeUtf8Base64(text) {
+      return toBase64(utf8(text));
+    }
+
+    /** Decodes a Base64 string into a `Uint8Array`. */
+    function fromBase64(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    /** Returns WebCrypto `SubtleCrypto`, throwing an actionable error when unavailable (e.g., plain HTTP). */
+    function requireSubtle() {
+      const subtle = globalThis.crypto?.subtle;
+      if (!subtle) {
+        throw new Error('当前页面不支持加密上传（需 HTTPS 环境）');
+      }
+      return subtle;
+    }
+
+    /** Generates an RFC 4122 v4 UUID with safe fallbacks for older or non-secure browser contexts. */
+    function generateUuid() {
+      const cryptoApi = globalThis.crypto;
+      if (typeof cryptoApi?.randomUUID === 'function') {
+        return cryptoApi.randomUUID();
+      }
+      if (typeof cryptoApi?.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        cryptoApi.getRandomValues(bytes);
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => {
+        const rand = Math.floor(Math.random() * 16);
+        const val = ch === 'x' ? rand : (rand & 0x3) | 0x8;
+        return val.toString(16);
+      });
+    }
+
+    /** Normalizes an OSS endpoint string (with or without URL scheme) into `{ protocol, host }`. */
+    function normalizeEndpoint(rawEndpoint) {
+      const raw = String(rawEndpoint || '').trim();
+      if (!raw) throw new Error('附件上传凭证无效');
+      const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+      const url = new URL(withScheme);
+      return {
+        protocol: url.protocol === 'http:' ? 'http:' : 'https:',
+        host: url.host,
+      };
+    }
+
+    /** Decrypts AES-256-CBC STS credentials returned by `/buckets/get_attachment_token.json`. */
+    async function decryptSts(blob) {
+      if (typeof blob !== 'string' || !blob.trim()) {
+        throw new Error('附件上传凭证无效');
+      }
+      const subtle = requireSubtle();
+      let creds;
+      try {
+        const key = await subtle.importKey('raw', utf8(STS_KEY), { name: 'AES-CBC' }, false, ['decrypt']);
+        const plain = await subtle.decrypt({ name: 'AES-CBC', iv: utf8(STS_IV) }, key, fromBase64(blob.trim()));
+        creds = JSON.parse(new TextDecoder().decode(plain));
+      } catch {
+        throw new Error('附件上传凭证无效');
+      }
+      if (
+        !creds
+        || typeof creds !== 'object'
+        || !creds.access_key_id
+        || !creds.access_key_secret
+        || !creds.security_token
+        || !creds.bucket
+        || !creds.end_point
+      ) {
+        throw new Error('附件上传凭证无效');
+      }
+      return creds;
+    }
+
+    /** Computes an OSS v1 HMAC-SHA1 request signature over canonicalized `x-oss-*` headers and resource. */
+    async function ossSign({ method, contentType, date, ossHeaders = {}, resource, secret }) {
+      const subtle = requireSubtle();
+      const canonical = Object.entries(ossHeaders)
+        .map(([name, value]) => [name.toLowerCase(), String(value ?? '').trim()])
+        .filter(([name]) => name.startsWith('x-oss-'))
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([name, value]) => `${name}:${value}\n`)
+        .join('');
+      const stringToSign = `${method}\n\n${contentType}\n${date}\n${canonical}${resource}`;
+      const key = await subtle.importKey('raw', utf8(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+      const signature = await subtle.sign('HMAC', key, utf8(stringToSign));
+      return toBase64(signature);
+    }
+
+    /**
+     * Uploads one attachment directly to OSS and returns `{ id, payload }` from the Educoder callback.
+     *
+     * @param {object} options
+     * @param {object} options.creds Decrypted STS credentials from `decryptSts()`.
+     * @param {string} options.filename Display filename passed to the platform callback.
+     * @param {string|Uint8Array|Blob} [options.content] File content (preferred).
+     * @param {string|Uint8Array|Blob} [options.body] Prebuilt request body fallback.
+     * @param {string} [options.mime] Content-Type signed and sent with the PUT request.
+     * @param {string} [options.login] Active Educoder user login/zzud for callback attribution.
+     * @param {string} [options.diskDirectory] Target OSS directory prefix.
+     * @param {Function} options.request HTTP transport function (`gmRequest` compatible).
+     * @param {string} [options.apiBase] Platform API base URL for callback URL construction.
+     * @param {AbortSignal|null} [options.signal] Optional cooperative cancellation signal.
+     */
+    async function uploadAttachment({
+      creds,
+      filename,
+      content,
+      body,
+      mime = 'text/plain; charset=utf-8',
+      login = '',
+      diskDirectory = '',
+      request,
+      apiBase = resolveApiBase(),
+      signal = null,
+    }) {
+      if (signal?.aborted) throw abortError();
+      if (typeof request !== 'function') throw new Error('缺少请求发送器');
+
+      const safeName = String(filename || 'attachment.txt').trim() || 'attachment.txt';
+      const resolvedDir = String(diskDirectory || creds.disk_directory || new Date().toISOString().slice(0, 7).replace('-', '/'))
+        .replace(/^\/+|\/+$/g, '');
+      const resolvedLogin = String(login || creds.login || '');
+      const key = `${resolvedDir}/${generateUuid()}.dm`;
+      const { protocol, host } = normalizeEndpoint(creds.end_point);
+      const url = `${protocol}//${creds.bucket}.${host}/${key}`;
+      const date = new Date().toUTCString();
+
+      // Derive callback target dynamically from the active site's API base (public or intranet).
+      const normalizedBase = String(apiBase || resolveApiBase()).replace(/\/+$/, '');
+      const callback = {
+        callbackUrl: `${normalizedBase}/buckets/callback.json`,
+        callbackBody: 'bucket=${bucket}&object=${object}&etag=${etag}&size=${size}&mimeType=${mimeType}'
+          + `&my_var=\${x:my_var}&container_type=Attachment&login=${encodeURIComponent(resolvedLogin)}`
+          + `&description=&realFileName=false&file_name=${encodeURIComponent(safeName)}`
+          + `&disk_directory=${encodeURIComponent(resolvedDir)}`,
+        callbackHost: new URL(normalizedBase).host,
+      };
+      const ossHeaders = {
+        'x-oss-security-token': creds.security_token,
+        'x-oss-callback': encodeUtf8Base64(JSON.stringify(callback)),
+        'x-oss-callback-var': encodeUtf8Base64(JSON.stringify({ 'x:id': safeName, 'x:my_var': '' })),
+      };
+      const signature = await ossSign({
+        method: 'PUT',
+        contentType: mime,
+        date,
+        ossHeaders,
+        resource: `/${creds.bucket}/${key}`,
+        secret: creds.access_key_secret,
+      });
+
+      const rawSource = body !== undefined ? body : content;
+      const uploadBody = typeof rawSource === 'string'
+        ? (typeof Blob === 'function' ? new Blob([rawSource], { type: mime }) : utf8(rawSource))
+        : rawSource;
+
+      const res = await request({
+        method: 'PUT',
+        url,
+        headers: {
+          ...ossHeaders,
+          'Content-Type': mime,
+          Date: date,
+          Authorization: `OSS ${creds.access_key_id}:${signature}`,
+        },
+        data: uploadBody,
+        anonymous: true,
+        timeout: 120000,
+        networkMessage: '附件上传失败',
+      }, signal);
+
+      if (typeof res?.status === 'number' && (res.status < 200 || res.status >= 300)) {
+        throw new Error(`附件上传失败（HTTP ${res.status}）`);
+      }
+
+      let payload = res?.responseText ?? res?.response ?? res?.body ?? '';
+      if (typeof payload === 'string') {
+        try {
+          payload = JSON.parse(payload);
+        } catch {
+          // Keep raw response string so callers can surface or inspect non-JSON callback outputs.
+        }
+      }
+      const id = String(payload?.id || payload?.data?.attachment_id || payload?.attachment_id || '').trim();
+      return { id, payload };
+    }
+    return { decryptSts, ossSign, uploadAttachment };
+  })();
+
+  // --- src/solver/strategies/common-homework.js ---
+  const mod_solver_strategies_common_homework = (() => {
+    const { MSG_LEVEL } = mod_core_constants;
+    const { abortError, decodeHtmlToText, isAbortError, sleep } = mod_core_utils;
+    const { gmRequest } = mod_core_transport;
+    const { Session } = mod_core_session;
+    const { decryptSts, uploadAttachment } = mod_platform_oss;
+    const { AiClient } = mod_ai_client;
+    const { AiRequestError } = mod_ai_errors;
+    const { AiSettings } = mod_config_ai_settings;
+    const { CHALLENGE_TYPE } = mod_solver_classifier;
+
+    const MAX_CONTENT = 20000;
+    const WORK_SUBMIT_ATTEMPTS = 3;
+    const WORK_RETRY_GAP_MS = 2000;
+
+    const COMMON_SYSTEM_PROMPT = '你是一名已完成本节课程实验的在校学生，正在填写头歌平台需要直接提交的图文作业正文。只输出作业正文内容，不要任何寒暄、元说明、免责声明或命名提醒。';
+
+    /** Extracts meaningful plain text from an HTML or raw string payload. */
+    function cleanText(raw) {
+      const source = String(raw ?? '').trim();
+      if (!source) return '';
+      return /<[a-z][\w-]*[\s>/]/i.test(source) ? decodeHtmlToText(source) : source;
+    }
+
+    /** Builds the user prompt for generating a common homework submission body from metadata. */
+    function buildPrompt(meta, title) {
+      const name = String(meta?.homework_name || title || '课程作业').trim();
+      const requirement = cleanText(meta?.description).slice(0, 4000);
+      const lines = [
+        '请以完成实验的学生第一人称视角，直接撰写一份可提交的头歌图文作业正文。',
+        '写作要求：',
+        '1. 全文使用自然简洁的中文，550-850 字，围绕实际操作过程、核心思路/参数调优与最终完成效果自然分段或分点叙述；',
+        '2. 若题干引用了附件文档、课堂资料或前序实验结果但未给出具体细节，请结合课程常见场景直接选定一个具体合理的对象或方案展开叙述，当作你本人已经完成并验证过的实验过程来写；',
+        '3. 严禁出现“未获取/未提供附件或前序资料”“以下以……为示例”“示例产品”“提交时请按……命名”“请自行……”等元说明、提醒或 AI 自爆措辞；',
+        '4. 严禁使用 Markdown 标题语法（#）、代码块围栏（```）或千篇一律的“一、操作步骤 / 二、工具与平台说明 / 三、关键参数与结果总结”三段式模板。',
+        `作业名称：${name}`,
+      ];
+      if (requirement) {
+        lines.push('作业要求：', requirement);
+      }
+      return lines.join('\n');
+    }
+
+    /** Builds a safe attachment filename from the homework title. */
+    function safeAttachmentName(title) {
+      const stem = String(title || '作业')
+        .replace(/[\\/:*?"<>|\r\n]+/g, '_')
+        .trim()
+        .slice(0, 80);
+      return `${stem || '作业'}.txt`;
+    }
+
+    /** Extracts a non-zero existing student work ID from common homework metadata, or `0`. */
+    function resolveWorkId(meta) {
+      const raw = meta?.student_work_id || meta?.work_id || 0;
+      if (!raw || String(raw) === '0') return 0;
+      return raw;
+    }
+
+    /** Checks whether metadata explicitly indicates this common homework is read-only (not editable). */
+    function isReadOnlySubmitted(meta) {
+      if (!meta || typeof meta !== 'object') return false;
+      if (meta.un_commit_work === true) return false;
+      const statuses = Array.isArray(meta.work_status)
+        ? meta.work_status.map(item => String(item || '').trim()).filter(Boolean)
+        : (meta.work_status ? [String(meta.work_status).trim()].filter(Boolean) : []);
+      if (statuses.length > 0) {
+        return !statuses.some(status =>
+          status.includes('提交作品') || status.includes('补交作品') || status.includes('修改作品'));
+      }
+      return false;
+    }
+
+    /** Generates a submission body using the configured AI client with a single retry on transient errors. */
+    async function generateWorkBody(meta, title, deps, signal) {
+      const aiSettings = deps?.aiSettings || AiSettings;
+      const aiClient = deps?.aiClient || AiClient;
+      const cfg = aiSettings.load();
+
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        if (signal?.aborted) throw abortError();
+        try {
+          const reply = await aiClient.request(
+            cfg,
+            COMMON_SYSTEM_PROMPT,
+            buildPrompt(meta, title),
+            false,
+            [],
+            signal,
+          );
+          const text = String(reply?.content || '').trim();
+          if (text) return text;
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+          if (error?.code === 401) throw error;
+          if (error instanceof AiRequestError && !error.retryable) break;
+          if (attempt === 1) break;
+        }
+      }
+      return '';
+    }
+
+    /** Resolves the submission body from platform reference answer first, falling back to AI generation. */
+    async function resolveSubmissionBody({ meta, title, log, signal }, deps, dev = {}) {
+      const reference = String(meta?.reference_answer || '').trim();
+      if (!dev.devForceAi && cleanText(reference)) {
+        log('已获取参考答案，正在准备提交…', MSG_LEVEL.INFO);
+        return { content: reference.slice(0, MAX_CONTENT), skipReason: '' };
+      }
+      if (dev.devForceAi && dev.devVerboseLog) {
+        log('[DEV] 强制使用 AI 生成正文', MSG_LEVEL.INFO);
+      }
+
+      if (deps?.prefs?.data && deps.prefs.data.aiFallback === false) {
+        return { content: '', skipReason: '无参考答案，需开启「AI 编程兜底」' };
+      }
+      const aiSettings = deps?.aiSettings || AiSettings;
+      if (!aiSettings.ready()) {
+        return { content: '', skipReason: '无参考答案，未配置 AI 模型（设置 → AI 模型）' };
+      }
+
+      log('正在调用 AI 编写作业…', MSG_LEVEL.INFO);
+      const generated = await generateWorkBody(meta, title, deps, signal);
+      if (!generated) {
+        return { content: '', skipReason: '无参考答案且 AI 生成失败' };
+      }
+      return { content: generated.slice(0, MAX_CONTENT), skipReason: '' };
+    }
+
+    /** Attempts to upload the submission body as a `.txt` attachment to OSS, returning `{ id, error }`. */
+    async function uploadWorkAttachment({ content, title, meta, signal }, deps) {
+      const decrypt = deps?.decryptSts || decryptSts;
+      const upload = deps?.uploadAttachment || uploadAttachment;
+      const sessionReader = deps?.session || Session;
+      const request = deps?.request || gmRequest;
+
+      try {
+        const blob = await deps.api.attachmentToken(signal);
+        const creds = await decrypt(blob);
+        const login = String(meta?.login || deps?.login || sessionReader?.zzud?.() || '');
+        const result = await upload({
+          creds,
+          filename: safeAttachmentName(title),
+          content,
+          mime: 'text/plain; charset=utf-8',
+          login,
+          request,
+          signal,
+        });
+        const id = typeof result === 'string'
+          ? result.trim()
+          : String(result?.id || result?.data?.attachment_id || result?.attachment_id || '').trim();
+        return id ? { id, error: '' } : { id: '', error: '未返回附件编号' };
+      } catch (error) {
+        if (isAbortError(error) || signal?.aborted) throw abortError();
+        if (error?.code === 401) throw error;
+        return { id: '', error: String(error?.message || error).slice(0, 80) };
+      }
+    }
+
+    /** Submits the common homework work with retries on transient queue or network failures. */
+    async function submitWorkWithRetry({ homeworkId, workId, coursesId, content, attachmentIds, log, signal }, deps) {
+      let lastReason = '未知错误';
+      for (let attempt = 1; attempt <= WORK_SUBMIT_ATTEMPTS; attempt += 1) {
+        if (signal?.aborted) throw abortError();
+        let out = null;
+        let transient = false;
+        try {
+          // Existing works (`workId > 0`) cannot be recreated; update description and re-uploaded attachments instead.
+          out = workId
+            ? await deps.api.updateWorkDescription(workId, content, attachmentIds, signal)
+            : await deps.api.submitWork(homeworkId, {
+              coursesId,
+              description: content,
+              attachmentIds,
+            }, signal);
+          if (out?.status === 0) return { ok: true, reason: '' };
+          lastReason = String(out?.message || '提交被拒绝').trim();
+          transient = /繁忙|稍后|重试/.test(lastReason);
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+          if (error?.code === 401) throw error;
+          lastReason = String(error?.message || error).trim() || '请求失败';
+          transient = error?.code === -2 || error?.code === 'TIMEOUT' || error?.code === 'NETWORK';
+        }
+        if (!transient || attempt >= WORK_SUBMIT_ATTEMPTS) break;
+        log('平台繁忙，稍后重试…', MSG_LEVEL.WARN);
+        await sleep(WORK_RETRY_GAP_MS, signal);
+      }
+      return { ok: false, reason: lastReason };
+    }
+
+    /**
+     * Strategy for common text/attachment homework assignments (`type=1`).
+     *
+     * Educoder validates submission body (`description`) and attachment IDs (`att-*` via OSS
+     * callback) without automated code grading. Resolves body from `reference_answer` or AI,
+     * uploads a `.txt` attachment to OSS, and submits via `student_works.json`.
+     */
+    const commonHomeworkStrategy = {
+      name: CHALLENGE_TYPE.COMMON,
+
+      /** Fetches common homework metadata, builds body & attachment, and submits the assignment. */
+      async solve(ctx, { session, deps }) {
+        const { key, model, log, signal } = ctx;
+        const homeworkId = key?.homeworkId;
+        let title = String(model?.title || session?.job?.name || '图文作业').trim();
+        if (signal?.aborted) throw abortError();
+
+        let meta = null;
+        try {
+          meta = await deps.api.commonHomework(homeworkId, signal);
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+          if (error?.code === 401) throw error;
+          return {
+            status: 'failed',
+            title,
+            reason: `读取作业失败：${String(error?.message || error).slice(0, 80)}`,
+          };
+        }
+
+        const dev = deps?.prefs?.data || {};
+        title = String(meta?.homework_name || title).trim() || '图文作业';
+        if (!dev.devRedoCompleted && isReadOnlySubmitted(meta)) {
+          return { status: 'passed', title, alreadyPassed: true };
+        }
+
+        const workId = resolveWorkId(meta);
+        if (workId && typeof deps?.api?.updateWorkDescription !== 'function') {
+          return { status: 'failed', title, reason: '当前环境不支持更新已提交正文' };
+        }
+
+        const { content, skipReason } = await resolveSubmissionBody({ meta, title, log, signal }, deps, dev);
+        if (skipReason) {
+          return { status: 'skipped', title, reason: skipReason };
+        }
+
+        const coursesId = String(meta?.course_id || key?.courseId || session?.job?.courseId || deps?.courseId || '').trim();
+        if (!workId && !coursesId) {
+          return { status: 'failed', title, reason: '缺少课程信息，无法提交' };
+        }
+
+        let attachmentId = '';
+        if (dev.devSkipCommonAttachment) {
+          if (dev.devVerboseLog) log('[DEV] 已跳过 OSS 附件上传', MSG_LEVEL.INFO);
+        } else {
+          const uploaded = await uploadWorkAttachment({ content, title, meta, signal }, deps);
+          attachmentId = uploaded.id;
+          if (!attachmentId) {
+            if (meta?.must_file === true) {
+              return {
+                status: 'failed',
+                title,
+                reason: `附件上传失败：${uploaded.error || '未返回附件编号'}`,
+              };
+            }
+            log(workId ? '附件上传失败，尝试仅更新正文…' : '附件上传失败，尝试直接提交…', MSG_LEVEL.WARN);
+          }
+        }
+
+        if (dev.devVerboseLog) {
+          log(
+            `[DEV] mode=${workId ? `update(${workId})` : 'create'} course=${coursesId || '-'} must_file=${Boolean(meta?.must_file)} att=${attachmentId || 'none'}`,
+            MSG_LEVEL.INFO,
+          );
+        }
+
+        const attachmentIds = attachmentId ? [attachmentId] : [];
+        const submitted = await submitWorkWithRetry(
+          {
+            homeworkId,
+            workId,
+            coursesId,
+            content,
+            attachmentIds,
+            log,
+            signal,
+          },
+          deps,
+        );
+        if (submitted.ok) {
+          return { status: 'passed', title, submitted: true };
+        }
+        return {
+          status: 'failed',
+          title,
+          reason: `提交失败：${submitted.reason.slice(0, 80)}`,
+        };
+      },
+    };
+    return { commonHomeworkStrategy };
+  })();
+
   // --- src/solver/solver.js ---
   const mod_solver_solver = (() => {
     const { Prefs } = mod_config_prefs;
     const { AiSettings } = mod_config_ai_settings;
+    const { Session } = mod_core_session;
+    const { gmRequest } = mod_core_transport;
     const { Api } = mod_platform_api;
     const { Model } = mod_platform_model;
+    const { AiClient } = mod_ai_client;
     const { CodeGenerator } = mod_ai_code_generator;
     const { SshClient } = mod_ssh_client;
     const { createSshSession } = mod_ssh_session;
@@ -3994,6 +4791,7 @@
     const { linuxEnvStrategy } = mod_solver_strategies_linux_env;
     const { choiceStrategy } = mod_solver_strategies_choice;
     const { codeStrategy } = mod_solver_strategies_code;
+    const { commonHomeworkStrategy } = mod_solver_strategies_common_homework;
 
     /** Builds the default challenge-type strategy registry. */
     function createDefaultStrategies() {
@@ -4002,6 +4800,7 @@
         [CHALLENGE_TYPE.LINUX_ENV]: linuxEnvStrategy,
         [CHALLENGE_TYPE.CHOICE]: choiceStrategy,
         [CHALLENGE_TYPE.CODE]: codeStrategy,
+        [CHALLENGE_TYPE.COMMON]: commonHomeworkStrategy,
       };
     }
 
@@ -4015,6 +4814,9 @@
       answerSource = AnswerSource,
       evaluator = Evaluator,
       codeGenerator = CodeGenerator,
+      aiClient = AiClient,
+      session = Session,
+      request = gmRequest,
       sshClient = SshClient,
       prefs = Prefs,
       aiSettings = AiSettings,
@@ -4022,7 +4824,19 @@
       strategies = null,
       createSsh = createSshSession,
     } = {}) {
-      const deps = { api, model, answerSource, evaluator, codeGenerator, sshClient, prefs, aiSettings };
+      const deps = {
+        api,
+        model,
+        answerSource,
+        evaluator,
+        codeGenerator,
+        aiClient,
+        session,
+        request,
+        sshClient,
+        prefs,
+        aiSettings,
+      };
       const registry = strategies
         ? { ...createDefaultStrategies(), ...strategies }
         : createDefaultStrategies();
@@ -4299,24 +5113,34 @@
           && store.state.course.name !== courseId
           ? store.state.course.name
           : '';
+        const includeCompleted = Boolean(prefs.data?.devScanCompleted);
         const [courseName, rawWorks] = await Promise.all([
           cachedCourseName || scanner.courseName(courseId, signal),
-          scanner.homeworkList(courseId, signal),
+          scanner.homeworkList(courseId, signal, { includeCompleted }),
         ]);
         if (signal.aborted) throw abortError();
         store.setCourse({ id: courseId, name: courseName });
 
-        const pinned = route.homeworkId();
-        const jobs = rawWorks.map(work => ({
-          id: work.homework_id,
-          name: norm(work.name),
-          shixun: work.shixun_identifier,
-          total: pinned
-            ? Number(work.challenge_count) || 0
-            : Number(work.challenge_count) - Number(work.finished_challenge_count),
-          passed: 0,
-          status: 'pending',
-        }));
+        // Pin single-assignment routes (shixun/common/task); classroom lists scan all pending works.
+        const pinned = route.isTask() || route.isHomeworkPage?.() ? route.homeworkId() : 0;
+        const jobs = rawWorks.map(work => {
+          const kind = work.kind || (work.shixun_identifier ? 'shixun' : 'common');
+          const total = kind === 'common'
+            ? 1
+            : pinned || includeCompleted
+              ? Number(work.challenge_count) || 0
+              : Number(work.challenge_count) - Number(work.finished_challenge_count);
+          return {
+            id: work.homework_id,
+            courseId,
+            name: norm(work.name),
+            shixun: work.shixun_identifier,
+            kind,
+            total,
+            passed: 0,
+            status: 'pending',
+          };
+        });
         store.setJobs(jobs);
 
         if (!jobs.length) {
@@ -4342,14 +5166,16 @@
         let done = 0;
         store.setScanProgress(0, jobs.length);
 
+        const includeCompleted = Boolean(prefs.data?.devScanCompleted);
         const perJob = await mapWithConcurrency(jobs, TIMING.scanConcurrency, async job => {
           if (signal.aborted) throw abortError();
           let items = [];
           try {
             items = await scanner.chain(
-              { ...job, homework_id: job.id, shixun_identifier: job.shixun },
+              { ...job, homework_id: job.id, shixun_identifier: job.shixun, kind: job.kind },
               store.state.course.id,
               signal,
+              { includeCompleted },
             );
             store.updateJob(job.id, target => {
               target.total = items.length;
@@ -4374,10 +5200,12 @@
         if (outcome.status === 'passed') {
           store.markJobPassed(item.homeworkId);
           store.recordResult('passed', item);
-          store.addLog(
-            outcome.alreadyPassed ? `✓ ${label}　此前已通过` : `✓ ${label}　评测通过`,
-            MSG_LEVEL.SUCCESS,
-          );
+          const passLabel = outcome.alreadyPassed
+            ? '此前已通过'
+            : outcome.submitted
+              ? '已提交'
+              : '评测通过';
+          store.addLog(`✓ ${label}　${passLabel}`, MSG_LEVEL.SUCCESS);
         } else if (outcome.status === 'skipped') {
           store.recordResult('skipped', item, outcome.reason);
           store.addLog(`⏭ ${label}　已跳过：${outcome.reason}`, MSG_LEVEL.WARN);
@@ -4969,7 +5797,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 4px;
       padding: 4px;
       border: 1px solid var(--md-sys-color-outline-variant);
@@ -5127,7 +5955,7 @@
       border-radius: 8px;
     }
     .sampling-settings legend { padding: 0 4px; font-size: 12px; font-weight: 650; }
-    #aiState {
+    #aiState, #devState {
       padding: 6px 10px;
       border-radius: 7px;
       background: var(--md-sys-color-surface-container);
@@ -5249,6 +6077,7 @@
             <div class="tabs" role="tablist" aria-label="设置分类">
               <button type="button" class="tab" id="tab-general" role="tab" aria-controls="pane-general" aria-selected="true">常规设置</button>
               <button type="button" class="tab" id="tab-ai" role="tab" aria-controls="pane-ai" aria-selected="false" tabindex="-1">AI 模型</button>
+              <button type="button" class="tab" id="tab-dev" role="tab" aria-controls="pane-dev" aria-selected="false" tabindex="-1">开发者</button>
             </div>
             <div id="pane-general" role="tabpanel" aria-labelledby="tab-general">
               <form class="card pane" id="generalForm" novalidate>
@@ -5392,6 +6221,82 @@
                   <button type="button" id="resetAi">恢复默认</button>
                   <button type="button" id="testAi">测试连接</button>
                   <button type="submit" class="main" id="saveAi">保存配置</button>
+                </div>
+              </form>
+            </div>
+            <div id="pane-dev" role="tabpanel" aria-labelledby="tab-dev" hidden>
+              <form class="card pane" id="devForm" novalidate>
+                <div class="setting-section">
+                  <div class="section-head"><span class="section-title">扫描与重做</span></div>
+                  <p id="devState" class="muted" role="status"></p>
+                  <div class="check-list">
+                    <label class="check-card">
+                      <input type="checkbox" id="devScanCompleted" name="devScanCompleted">
+                      <span class="check-body">
+                        <span class="check-title">扫描已完成作业与关卡</span>
+                        <span class="setting-hint">作业列表与关卡链中保留已通过、已提交的题目，方便调试和复测。</span>
+                      </span>
+                    </label>
+                    <label class="check-card">
+                      <input type="checkbox" id="devRedoCompleted" name="devRedoCompleted">
+                      <span class="check-body">
+                        <span class="check-title">重做已通过/已提交的题目</span>
+                        <span class="setting-hint">忽略已有通过或提交标记，重新生成、写入并提交评测（建议配合上方扫描开关）。</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="setting-section">
+                  <div class="section-head"><span class="section-title">策略与执行控制</span></div>
+                  <div class="check-list">
+                    <label class="check-card">
+                      <input type="checkbox" id="devForceAi" name="devForceAi">
+                      <span class="check-body">
+                        <span class="check-title">强制使用 AI 作答</span>
+                        <span class="setting-hint">跳过参考答案、参考文本与用例查表，直接调用 AI 生成（需开启 AI 兜底并配置模型）。</span>
+                      </span>
+                    </label>
+                    <label class="check-card">
+                      <input type="checkbox" id="devIgnoreUnsolvable" name="devIgnoreUnsolvable">
+                      <span class="check-body">
+                        <span class="check-title">忽略不可解预检</span>
+                        <span class="setting-hint">不提前跳过文档、服务端校验目录等关卡，强制进入策略尝试。</span>
+                      </span>
+                    </label>
+                    <label class="check-card">
+                      <input type="checkbox" id="devKeepContainer" name="devKeepContainer">
+                      <span class="check-body">
+                        <span class="check-title">结束后保留实验环境</span>
+                        <span class="setting-hint">任务结束或中止时不自动释放容器实例，便于手动排查环境状态。</span>
+                      </span>
+                    </label>
+                    <label class="check-card">
+                      <input type="checkbox" id="devSkipCommonAttachment" name="devSkipCommonAttachment">
+                      <span class="check-body">
+                        <span class="check-title">图文作业不上传附件</span>
+                        <span class="setting-hint">跳过 OSS 附件直传步骤，仅提交正文内容。</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="setting-section">
+                  <div class="section-head"><span class="section-title">调试日志</span></div>
+                  <div class="check-list">
+                    <label class="check-card">
+                      <input type="checkbox" id="devVerboseLog" name="devVerboseLog">
+                      <span class="check-body">
+                        <span class="check-title">输出详细调试日志</span>
+                        <span class="setting-hint">在运行日志中展示题型分类、容器地址、字节数、脚本改写与附件详情。</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" id="resetDev">恢复默认</button>
+                  <button type="submit" class="main" id="saveDev">保存设置</button>
                 </div>
               </form>
             </div>
@@ -5576,7 +6481,7 @@
   // --- src/ui/settings-panel.js ---
   const mod_ui_settings_panel = (() => {
     const { MSG_LEVEL } = mod_core_constants;
-    const { Prefs } = mod_config_prefs;
+    const { DEV_PREF_KEYS, Prefs } = mod_config_prefs;
     const { AiSettings } = mod_config_ai_settings;
     const { TemplateCache } = mod_config_template_cache;
     const { AiClient } = mod_ai_client;
@@ -5596,6 +6501,7 @@
         els: null,
         general: null,
         ai: null,
+        dev: null,
         locked: false,
         testing: false,
         lastSyncLocked: null,
@@ -5607,12 +6513,16 @@
           this.els = {
             generalForm: $('generalForm'),
             aiForm: $('aiForm'),
+            devForm: $('devForm'),
             aiBase: $('aiBase'),
             aiModel: $('aiModel'),
             aiThinking: $('aiThinking'),
             aiSampling: $('aiSampling'),
             aiExtra: $('aiExtra'),
             aiState: $('aiState'),
+            devState: $('devState'),
+            devScanCompleted: $('devScanCompleted'),
+            devRedoCompleted: $('devRedoCompleted'),
             samplingFields: $('samplingFields'),
             samplingChoice: $('samplingChoice'),
             temperatureField: $('temperatureField'),
@@ -5622,24 +6532,49 @@
             samplingHint: $('samplingHint'),
             resetGeneral: $('resetGeneral'),
             resetAi: $('resetAi'),
+            resetDev: $('resetDev'),
             testAi: $('testAi'),
             clearTpl: $('clearTpl'),
             save: $('save'),
             saveAi: $('saveAi'),
+            saveDev: $('saveDev'),
           };
           this.general = this.els.generalForm;
           this.ai = this.els.aiForm;
+          this.dev = this.els.devForm;
 
           for (const el of [this.els.aiBase, this.els.aiModel, this.els.aiThinking, this.els.aiSampling]) {
             el.addEventListener('input', () => this.renderSampling());
+          }
+
+          if (this.dev) {
+            this.dev.addEventListener('change', event => {
+              if (event?.target === this.els.devRedoCompleted && this.els.devRedoCompleted?.checked && this.els.devScanCompleted) {
+                this.els.devScanCompleted.checked = true;
+              }
+              this.renderDevState();
+            });
+            this.dev.onsubmit = event => {
+              event.preventDefault();
+              if (this.locked) return;
+              try {
+                const saved = prefs.save({ ...(prefs.data || prefs.defaults), ...this.read(this.dev) });
+                this.write(this.dev, saved);
+                this.renderDevState();
+                returnToWork();
+                notify('开发者选项已保存', MSG_LEVEL.SUCCESS);
+              } catch (error) {
+                notify(`保存失败：${error.message}`, MSG_LEVEL.ERROR);
+              }
+            };
           }
 
           this.general.onsubmit = event => {
             event.preventDefault();
             if (this.locked) return;
             try {
-              prefs.save(this.read(this.general));
-              this.write(this.general, prefs.data);
+              const saved = prefs.save({ ...(prefs.data || prefs.defaults), ...this.read(this.general) });
+              this.write(this.general, saved);
               returnToWork();
               notify('常规设置已保存', MSG_LEVEL.SUCCESS);
             } catch (error) {
@@ -5663,11 +6598,22 @@
             }
           };
 
-          this.els.resetGeneral.onclick = () => this.restore(this.general, prefs.defaults);
+          this.els.resetGeneral.onclick = () => {
+            const generalDefaults = { ...prefs.defaults };
+            for (const key of DEV_PREF_KEYS) delete generalDefaults[key];
+            this.restore(this.general, generalDefaults);
+          };
           this.els.resetAi.onclick = () => {
             this.restore(this.ai, aiSettings.defaults);
             this.renderSampling();
           };
+          if (this.els.resetDev && this.dev) {
+            this.els.resetDev.onclick = () => {
+              const devDefaults = Object.fromEntries(DEV_PREF_KEYS.map(key => [key, prefs.defaults[key]]));
+              this.restore(this.dev, devDefaults);
+              this.renderDevState();
+            };
+          }
           this.els.testAi.onclick = () => this.testAi();
           this.els.clearTpl.onclick = () => {
             templateCache.clear();
@@ -5678,6 +6624,10 @@
         },
         load() {
           this.write(this.general, prefs.data);
+          if (this.dev) {
+            this.write(this.dev, prefs.data);
+            this.renderDevState();
+          }
           const config = aiSettings.load();
           const { flash, thinking } = aiSettings.modelOptions(config);
           if (flash && thinking) config.topP = Math.max(0.95, config.topP);
@@ -5748,8 +6698,22 @@
           els.clearTpl.disabled = locked;
           els.saveAi.disabled = locked || testing;
           els.resetAi.disabled = locked || testing;
+          if (els.saveDev) els.saveDev.disabled = locked;
+          if (els.resetDev) els.resetDev.disabled = locked;
           els.testAi.disabled = locked;
           els.testAi.setAttribute('aria-disabled', String(testing));
+        },
+        renderDevState() {
+          const indicator = this.els.devState;
+          if (!indicator || !this.dev) return;
+          const values = this.read(this.dev);
+          const count = typeof prefs.devCount === 'function'
+            ? prefs.devCount(values)
+            : DEV_PREF_KEYS.filter(key => values[key] === true).length;
+          indicator.textContent = count
+            ? `已启用 ${count} 项开发者选项（变更在点击保存后生效）`
+            : '当前为默认模式（全部开发者选项已关闭）';
+          indicator.className = count ? MSG_LEVEL.WARN : 'muted';
         },
         renderAiState() {
           const indicator = this.els.aiState;

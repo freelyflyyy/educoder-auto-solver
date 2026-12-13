@@ -4,6 +4,20 @@ import { createSshSession } from '../ssh/session.js';
 import { createEvalContext } from './evaluator.js';
 import { unsolvableReason } from './mechanism.js';
 
+/** Builds a lazy stage-scoped logger that emits a single `→ title` header on the first sub-log. */
+function createStageLog(title, log) {
+  let announced = false;
+  return (message, level = MSG_LEVEL.INFO) => {
+    const text = String(message ?? '').replace(/^[\u3000\s]+/, '').trimEnd();
+    if (!text) return;
+    if (!announced) {
+      announced = true;
+      log(`→ ${title}`, MSG_LEVEL.INFO);
+    }
+    log(`　${text}`, level);
+  };
+}
+
 /**
  * Isolated solving session scoped strictly to a single homework/assignment (`job`).
  *
@@ -44,18 +58,36 @@ export function createJobSession(job, {
     /** Fetches challenge details, runs the classified strategy steps, and returns the stage outcome. */
     async solveStage(item, { log = () => {}, signal = null, onTitle = () => {}, onNotice = () => {} } = {}) {
       if (signal?.aborted) throw abortError();
-      let detail;
-      try {
-        detail = await deps.api.detail(item.gameId, item.homeworkId, signal);
-      } catch (error) {
-        if (isAbortError(error) || signal?.aborted) throw abortError();
-        return { status: 'skipped', reason: `无法读取关卡（${error.message}）` };
-      }
 
-      const challengeModel = deps.model.read(detail);
-      onTitle(challengeModel.title);
-      if (challengeModel.passed) {
-        return { status: 'passed', title: challengeModel.title, alreadyPassed: true };
+      const dev = deps?.prefs?.data || {};
+      let detail = null;
+      let challengeModel;
+      if (item.common) {
+        challengeModel = {
+          title: item.title || job?.name || '图文作业',
+          common: true,
+          paths: [],
+          questions: [],
+          env: {},
+          passed: false,
+        };
+        onTitle(challengeModel.title);
+      } else {
+        if (!item.gameId) {
+          return { status: 'skipped', title: item.title || '未命名关卡', reason: '缺少关卡标识' };
+        }
+        try {
+          detail = await deps.api.detail(item.gameId, item.homeworkId, signal);
+        } catch (error) {
+          if (isAbortError(error) || signal?.aborted) throw abortError();
+          return { status: 'skipped', reason: `无法读取关卡（${error.message}）` };
+        }
+
+        challengeModel = deps.model.read(detail);
+        onTitle(challengeModel.title);
+        if (challengeModel.passed && !dev.devRedoCompleted) {
+          return { status: 'passed', title: challengeModel.title, alreadyPassed: true };
+        }
       }
 
       const plan = classify(challengeModel);
@@ -67,20 +99,19 @@ export function createJobSession(job, {
         };
       }
 
-      const key = Object.freeze({ gameId: item.gameId, homeworkId: item.homeworkId });
+      const key = Object.freeze({
+        gameId: item.gameId || '',
+        homeworkId: item.homeworkId,
+        courseId: item.courseId || job?.courseId || '',
+      });
       const evalCtx = createEvalContext();
-
-      // Emit a single stage header on demand so multi-step / multi-tier logs stay grouped cleanly.
-      let stageAnnounced = false;
-      const stageLog = (message, level = MSG_LEVEL.INFO) => {
-        const text = String(message ?? '').replace(/^[\u3000\s]+/, '').trimEnd();
-        if (!text) return;
-        if (!stageAnnounced) {
-          stageAnnounced = true;
-          log(`→ ${challengeModel.title}`, MSG_LEVEL.INFO);
-        }
-        log(`　${text}`, level);
-      };
+      const stageLog = createStageLog(challengeModel.title, log);
+      if (dev.devVerboseLog) {
+        stageLog(
+          `[DEV] type=${plan.kind} tab=${challengeModel.env?.tab_type ?? '-'} paths=${challengeModel.paths.join(',') || '-'}`,
+          MSG_LEVEL.INFO,
+        );
+      }
 
       for (let i = 0; i < plan.steps.length; i += 1) {
         if (signal?.aborted) throw abortError();
@@ -133,7 +164,10 @@ export function createJobSession(job, {
           }
         }
       } finally {
-        if (typeof ssh?.destroy === 'function') {
+        if (deps?.prefs?.data?.devKeepContainer) {
+          if (ssh?.isOpen?.()) log('· 开发者模式：已保留实验环境不释放', MSG_LEVEL.INFO);
+          ssh?.close?.();
+        } else if (typeof ssh?.destroy === 'function') {
           await ssh.destroy({ log });
         } else {
           ssh?.close?.();
