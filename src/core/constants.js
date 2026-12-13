@@ -1,4 +1,4 @@
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 export const AK = 'e9dd5b4322f9f7d83d009de9bfa100c3';
 export const SK = '2e3da06ae26ba9f76a5d8d355746f2fe';
 

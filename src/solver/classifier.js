@@ -1,5 +1,6 @@
 export const CHALLENGE_TYPE = Object.freeze({
   UNITY: 'unity',
+  COMMON: 'common_homework',
   LINUX_ENV: 'linux_env',
   CHOICE: 'choice',
   CODE: 'code',
@@ -15,6 +16,9 @@ export const CHALLENGE_TYPE = Object.freeze({
  * - `steps`: ordered list of strategy keys to execute for this challenge
  */
 export function classifyChallenge(model) {
+  if (model.common) {
+    return { kind: CHALLENGE_TYPE.COMMON, steps: [CHALLENGE_TYPE.COMMON] };
+  }
   if (model.unity) {
     return { kind: CHALLENGE_TYPE.UNITY, steps: [CHALLENGE_TYPE.UNITY] };
   }

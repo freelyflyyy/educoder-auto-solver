@@ -1,7 +1,10 @@
 import { Prefs } from '../config/prefs.js';
 import { AiSettings } from '../config/ai-settings.js';
+import { Session } from '../core/session.js';
+import { gmRequest } from '../core/transport.js';
 import { Api } from '../platform/api.js';
 import { Model } from '../platform/model.js';
+import { AiClient } from '../ai/client.js';
 import { CodeGenerator } from '../ai/code-generator.js';
 import { SshClient } from '../ssh/client.js';
 import { createSshSession } from '../ssh/session.js';
@@ -13,6 +16,7 @@ import { unityStrategy } from './strategies/unity.js';
 import { linuxEnvStrategy } from './strategies/linux-env.js';
 import { choiceStrategy } from './strategies/choice.js';
 import { codeStrategy } from './strategies/code.js';
+import { commonHomeworkStrategy } from './strategies/common-homework.js';
 
 /** Builds the default challenge-type strategy registry. */
 export function createDefaultStrategies() {
@@ -21,6 +25,7 @@ export function createDefaultStrategies() {
     [CHALLENGE_TYPE.LINUX_ENV]: linuxEnvStrategy,
     [CHALLENGE_TYPE.CHOICE]: choiceStrategy,
     [CHALLENGE_TYPE.CODE]: codeStrategy,
+    [CHALLENGE_TYPE.COMMON]: commonHomeworkStrategy,
   };
 }
 
@@ -34,6 +39,9 @@ export function createSolver({
   answerSource = AnswerSource,
   evaluator = Evaluator,
   codeGenerator = CodeGenerator,
+  aiClient = AiClient,
+  session = Session,
+  request = gmRequest,
   sshClient = SshClient,
   prefs = Prefs,
   aiSettings = AiSettings,
@@ -41,7 +49,19 @@ export function createSolver({
   strategies = null,
   createSsh = createSshSession,
 } = {}) {
-  const deps = { api, model, answerSource, evaluator, codeGenerator, sshClient, prefs, aiSettings };
+  const deps = {
+    api,
+    model,
+    answerSource,
+    evaluator,
+    codeGenerator,
+    aiClient,
+    session,
+    request,
+    sshClient,
+    prefs,
+    aiSettings,
+  };
   const registry = strategies
     ? { ...createDefaultStrategies(), ...strategies }
     : createDefaultStrategies();

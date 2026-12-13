@@ -50,15 +50,87 @@ export const Api = {
       search: '',
     }), signal).then(data => data.courses || []);
   },
-  /** Fetches pending shixun homework items within a classroom course. */
-  homeworks(courseId, signal = null) {
-    return Http.get(withQuery(`/courses/${encodeURIComponent(courseId)}/homework_commons.json`, {
+  /**
+   * Fetches pending homework items within a classroom course across both shixun (`type=4`)
+   * and common text/attachment (`type=1`) tracks, tagging each item with `kind`.
+   *
+   * Propagates cancellation and auth (`401`) errors immediately; tolerates partial non-fatal
+   * branch failures as long as the other branch succeeds.
+   */
+  async homeworks(courseId, signal = null) {
+    if (signal?.aborted) throw abortError();
+    const fetchType = type => Http.get(withQuery(`/courses/${encodeURIComponent(courseId)}/homework_commons.json`, {
       limit: 100,
       status: 0,
       id: courseId,
-      type: 4,
+      type,
       order: 0,
-    }), signal).then(data => data.homeworks || []);
+    }), signal).then(data => data?.homeworks || []);
+
+    const [shixunRes, commonRes] = await Promise.allSettled([fetchType(4), fetchType(1)]);
+    for (const res of [shixunRes, commonRes]) {
+      if (res.status === 'rejected') {
+        if (isAbortError(res.reason) || signal?.aborted) throw abortError();
+        if (res.reason?.code === 401) throw res.reason;
+      }
+    }
+    if (shixunRes.status === 'rejected' && commonRes.status === 'rejected') {
+      throw shixunRes.reason;
+    }
+
+    const shixun = shixunRes.status === 'fulfilled' ? shixunRes.value : [];
+    const common = commonRes.status === 'fulfilled' ? commonRes.value : [];
+    return [
+      ...shixun.map(item => ({ ...item, kind: 'shixun' })),
+      ...common.map(item => ({ ...item, kind: 'common' })),
+    ];
+  },
+  /**
+   * Fetches common homework metadata (`homework_commons/{id}.json`), enriching or falling back
+   * to `student_works/new.json` when the primary endpoint redirects or omits submission flags.
+   */
+  async commonHomework(homeworkId, signal = null) {
+    if (signal?.aborted) throw abortError();
+    const id = encodeURIComponent(homeworkId);
+    let detail = null;
+    let primaryError = null;
+    try {
+      detail = await Http.get(withQuery(`/homework_commons/${id}.json`), signal);
+    } catch (error) {
+      if (isAbortError(error) || signal?.aborted) throw abortError();
+      if (error?.code === 401) throw error;
+      primaryError = error;
+    }
+
+    const hasUsablePrimary = detail
+      && typeof detail === 'object'
+      && (detail.homework_id || detail.reference_answer !== undefined || detail.homework_name);
+    const missingWorkId = detail?.student_work_id === undefined && detail?.work_id === undefined;
+    const needsFallback = !hasUsablePrimary || detail.must_file === undefined || !detail.homework_name || missingWorkId;
+    if (!needsFallback) return detail;
+
+    let fallback = null;
+    try {
+      fallback = await Http.get(withQuery(`/homework_commons/${id}/student_works/new.json`), signal);
+    } catch (error) {
+      if (isAbortError(error) || signal?.aborted) throw abortError();
+      if (error?.code === 401) throw error;
+      if (hasUsablePrimary) return detail;
+      throw primaryError || error;
+    }
+
+    if (!hasUsablePrimary) return fallback || null;
+    if (!fallback || typeof fallback !== 'object') return detail;
+    return {
+      ...fallback,
+      ...detail,
+      homework_name: detail.homework_name || fallback.homework_name || '',
+      course_id: detail.course_id || fallback.course_id || '',
+      description: detail.description || fallback.description || '',
+      reference_answer: detail.reference_answer ?? fallback.reference_answer ?? '',
+      student_work_id: detail.student_work_id || fallback.student_work_id || 0,
+      work_id: detail.work_id || fallback.work_id || 0,
+    };
   },
   /** Resolves the entry `game_identifier` for a shixun homework assignment. */
   entryGame(shixunId, homeworkId, signal = null) {
@@ -75,6 +147,39 @@ export const Api = {
   /** Submits multiple-choice answers (`choose_build.json`) and returns grading feedback. */
   choose(gameId, body, signal = null) {
     return Http.post(withQuery(`/tasks/${encodeURIComponent(gameId)}/choose_build.json`), body, signal);
+  },
+  /** Fetches the encrypted STS credentials used to upload an attachment straight to OSS. */
+  attachmentToken(signal = null) {
+    return Http.get(withQuery('/buckets/get_attachment_token.json'), signal).then(data => data.data || '');
+  },
+  /**
+   * Submits a common text/attachment homework work with OSS callback attachment IDs (`att-...`)
+   * and body content (`description`).
+   */
+  submitWork(homeworkId, { coursesId, description, attachmentIds = [] }, signal = null) {
+    return Http.post(withQuery(`/homework_commons/${encodeURIComponent(homeworkId)}/student_works.json`), {
+      coursesId: String(coursesId ?? ''),
+      commonHomeworkId: String(homeworkId),
+      description: String(description ?? ''),
+      attachment_ids: attachmentIds,
+      type: 3,
+    }, signal);
+  },
+  /**
+   * Updates the text body and optional attachments of an existing common-homework work (`update_des.json`).
+   *
+   * Educoder rejects duplicate `student_works.json` posts once submitted, but permits
+   * updating `description` (and `attachment_ids` when re-uploaded) via this endpoint while editable.
+   */
+  updateWorkDescription(workId, description, attachmentIdsOrSignal = null, maybeSignal = null) {
+    const hasAttachmentsArg = Array.isArray(attachmentIdsOrSignal);
+    const attachmentIds = hasAttachmentsArg ? attachmentIdsOrSignal.filter(Boolean) : [];
+    const signal = hasAttachmentsArg ? maybeSignal : attachmentIdsOrSignal;
+    const body = { description: String(description ?? '') };
+    if (attachmentIds.length > 0) {
+      body.attachment_ids = attachmentIds;
+    }
+    return Http.post(withQuery(`/student_works/${encodeURIComponent(workId)}/update_des.json`), body, signal);
   },
   /** Fetches and decodes a base64-encoded repository file from the task workspace. */
   async readFile(gameId, homeworkId, path, signal = null) {

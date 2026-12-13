@@ -922,6 +922,7 @@ test('mechanism helpers and decodeBase64Text classify artifact types and reject 
   assert.equal(decodeBase64Text('', { rejectBinary: false }), '');
 
   assert.match(unsolvableReason(makeModel({ env: { tab_type: 4 }, paths: ['doc.docx'] })), /Office 文档题/);
+  assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, withCodeFile: false, paths: ['src/main.py'] })), /仅支持文档\/作品提交/);
   assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['step1/check/Main.java'] })), /暂不支持自动作答/);
   assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['deliverable.docx'] })), /文档\/附件题/);
   assert.match(unsolvableReason(makeModel({ env: { tab_type: 1 }, paths: ['step1/大赛报名表.xlsx', 'step1/Word素材2.txt'] })), /文档\/附件题/);
@@ -930,8 +931,19 @@ test('mechanism helpers and decodeBase64Text classify artifact types and reject 
 });
 
 test('codeStrategy skips binary deliverables and uses Tier 2.5 repContent with 401 passthrough', async () => {
-  // 1. Binary/document deliverable skips cleanly before brief()/AI calls without noisy logs
+  // 1. Binary/document or no-code-channel deliverable skips cleanly before brief()/AI calls without noisy logs
   let briefCalled = false;
+  const { ctx: noCodeCtx, logs: noCodeLogs } = makeCtx({
+    model: makeModel({ title: '无代码提交通道关', withCodeFile: false, paths: ['main.py'] }),
+  });
+  const noCodeRes = await codeStrategy.solve(noCodeCtx, {
+    deps: { answerSource: { async brief() { briefCalled = true; return {}; } } },
+  });
+  assert.equal(noCodeRes.status, 'skipped');
+  assert.match(noCodeRes.reason, /仅支持文档\/作品提交/);
+  assert.equal(briefCalled, false);
+  assert.equal(noCodeLogs.length, 0);
+
   const { ctx: docCtx, logs: docLogs } = makeCtx({
     model: makeModel({ title: '提交实验报告', paths: ['docs/report.docx'] }),
   });
@@ -1249,6 +1261,111 @@ test('JobSession stageLog groups multi-step stage output under a single header a
       '　正在提交代码…',
     ]);
     await session.dispose();
+  } finally {
+    if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
+    else delete globalThis.location;
+  }
+});
+
+test('developer options override redo, AI forcing, unsolvable guard, container retention, and verbose logs', async () => {
+  const prevLoc = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  Object.defineProperty(globalThis, 'location', {
+    value: { origin: 'https://www.educoder.net' },
+    configurable: true,
+    writable: true,
+  });
+
+  try {
+    // 1. devRedoCompleted + devForceAi + devIgnoreUnsolvable + devVerboseLog in codeStrategy via JobSession
+    const devPrefs = createPrefs();
+    devPrefs.data = {
+      ...devPrefs.defaults,
+      sshBase: 'https://ssh.example.dev',
+      sshKey: '0123456789abcdef',
+      aiFallback: true,
+      devRedoCompleted: true,
+      devForceAi: true,
+      devIgnoreUnsolvable: true,
+      devKeepContainer: true,
+      devVerboseLog: true,
+    };
+
+    const devLogs = [];
+    let checkerCalls = 0;
+    let aiSolved = false;
+    const devSolver = createSolver({
+      prefs: devPrefs,
+      aiSettings: { ready: () => true },
+      api: {
+        async detail() {
+          return {
+            challenge: { id: 1, subject: '强制重做文档关', path: 'docs/report.docx', task_pass: '' },
+            game: { status: 2 },
+            shixun_environments: [{ tab_type: 1 }],
+          };
+        },
+      },
+      answerSource: {
+        async brief() { return { checker: { template: 'x' }, reference: { code: 'x', name: 'ref' }, cases: [] }; },
+        async checkerPlan() { checkerCalls += 1; return { path: 'docs/report.docx', content: 'x', count: 1 }; },
+        async readTemplates() { return { 'docs/report.docx': '' }; },
+      },
+      codeGenerator: {
+        async solve() { aiSolved = true; return { 'docs/report.docx': 'ai-generated' }; },
+      },
+      evaluator: {
+        async writeAndGrade() { return true; },
+      },
+    });
+    const res = await devSolver.solve({ gameId: 'g1', homeworkId: 10 }, { log: (m, l) => devLogs.push([m, l]) });
+    assert.deepEqual(res, { status: 'passed', title: '强制重做文档关' });
+    assert.equal(checkerCalls, 0, 'devForceAi must bypass checker/reference/repContent/lookup tiers');
+    assert.equal(aiSolved, true);
+    assert.ok(devLogs.some(([m]) => m.includes('[DEV] type=code')));
+    assert.ok(devLogs.some(([m]) => m.includes('[DEV] 强制跳过免 AI 捷径')));
+
+    // 2. devKeepContainer closes local SSH without calling destroy() / exitDeletePod
+    let destroyCalls = 0;
+    let closeCalls = 0;
+    const devSession = createJobSession({ id: 20 }, {
+      deps: {
+        api: {
+          async detail() {
+            return {
+              challenge: { id: 2, subject: '保留容器关', path: 'step1/run.py', task_pass: '' },
+              myshixun: { identifier: 'ms-keep' },
+              game: { id: 2, status: 0 },
+              shixun_environments: [{ tab_type: 3, shixun_environment_id: 9 }],
+              test_sets: [{ output: 'ok' }],
+            };
+          },
+        },
+        model: Model,
+        prefs: devPrefs,
+        evaluator: { async grade() { return true; } },
+      },
+      classify: () => ({ kind: CHALLENGE_TYPE.LINUX_ENV, steps: [CHALLENGE_TYPE.LINUX_ENV] }),
+      strategies: { [CHALLENGE_TYPE.LINUX_ENV]: linuxEnvStrategy },
+      createSsh: () => ({
+        isOpen: () => true,
+        currentPod: () => ({ host: '10.0.0.1', port: 2222 }),
+        async open() { return { host: '10.0.0.1', port: 2222 }; },
+        async probe() { return { ok: true, detail: 'hello' }; },
+        async writeFile() {},
+        async exec() { return { stdout: '', stderr: '', exitCode: 0 }; },
+        async destroy() { destroyCalls += 1; return true; },
+        close() { closeCalls += 1; },
+      }),
+    });
+    const linuxLogs = [];
+    const linuxRes = await devSession.solveStage({ gameId: 'g2', homeworkId: 20 }, { log: (m, l) => linuxLogs.push([m, l]) });
+    assert.deepEqual(linuxRes, { status: 'passed', title: '保留容器关' });
+    assert.ok(linuxLogs.some(([m]) => m.includes('[DEV] pod=10.0.0.1:2222 expected=2B')));
+    assert.ok(linuxLogs.some(([m]) => m.includes('[DEV] 已改写容器脚本 1 个')));
+    await devSession.dispose({ log: (m, l) => linuxLogs.push([m, l]) });
+    assert.equal(destroyCalls, 0);
+    assert.ok(closeCalls >= 1);
+    assert.ok(linuxLogs.some(([m]) => m.includes('已保留实验环境不释放')));
   } finally {
     if (prevLoc) Object.defineProperty(globalThis, 'location', prevLoc);
     else delete globalThis.location;

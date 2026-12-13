@@ -248,15 +248,18 @@ export const linuxEnvStrategy = {
    */
   async solve(ctx, { session, state, deps }) {
     const { key, model, log, signal } = ctx;
+    const dev = deps?.prefs?.data || {};
 
     if (state.skipReason) {
       return { status: 'skipped', title: model.title, reason: state.skipReason };
     }
 
     // Skip server-side Office/document/check-dir challenges early to avoid leasing a container.
-    const skipReason = unsolvableReason(model);
-    if (skipReason) {
-      return { status: 'skipped', title: model.title, reason: skipReason };
+    if (!dev.devIgnoreUnsolvable) {
+      const skipReason = unsolvableReason(model);
+      if (skipReason) {
+        return { status: 'skipped', title: model.title, reason: skipReason };
+      }
     }
 
     const gradeOptions = {
@@ -269,9 +272,10 @@ export const linuxEnvStrategy = {
     let detail = ctx.detail;
     let expected = await readExpected(detail, ctx, deps);
 
+    let pod = null;
     let reused = false;
     try {
-      ({ reused } = await ensureContainer(session, ctx, state));
+      ({ pod, reused } = await ensureContainer(session, ctx, state));
     } catch (error) {
       if (error.code === 'VNC_ONLY') {
         state.skipReason = '仅支持桌面操作，需手动完成';
@@ -330,8 +334,16 @@ export const linuxEnvStrategy = {
       await writeAnswer(session.ssh, expected, { log, signal });
       answerWritten = true;
 
+      if (dev.devVerboseLog) {
+        const podLabel = pod?.host ? `${pod.host}:${pod.port}` : '-';
+        log(`[DEV] pod=${podLabel} expected=${expected.length}B`, MSG_LEVEL.INFO);
+      }
+
       // Rewrite shared-NFS workspace scripts as a second safeguard alongside the Python answer hook.
-      await rewriteCheckers(session.ssh, model, expected, { log, signal });
+      const rewritten = await rewriteCheckers(session.ssh, model, expected, { log, signal });
+      if (rewritten && dev.devVerboseLog) {
+        log(`[DEV] 已改写容器脚本 ${rewritten} 个`, MSG_LEVEL.INFO);
+      }
 
       const passed = await deps.evaluator.grade(detail, key, model, ctx.evalCtx, gradeOptions);
       if (passed) return { status: 'passed', title: model.title };
@@ -352,11 +364,15 @@ export const linuxEnvStrategy = {
   },
 
   /** Destroys the job-scoped container instance once all stages of the homework have finished or aborted. */
-  async teardown({ session, state, log = () => {} }) {
+  async teardown({ session, state, deps, log = () => {} }) {
     if (state) {
       state.containerReady = false;
       state.pod = null;
       state.dirtyAnswerDir = false;
+    }
+    if (deps?.prefs?.data?.devKeepContainer) {
+      session.ssh?.close?.();
+      return;
     }
     await destroySession(session.ssh, log);
   },

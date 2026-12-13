@@ -149,6 +149,9 @@ export function unsolvableReason(model) {
   if (tab === 4) {
     return 'Office 文档题，需手动完成';
   }
+  if (model?.withCodeFile === false) {
+    return '仅支持文档/作品提交，需手动完成';
+  }
   if (tab === 1 && paths.some(path => CHECKER_DIR.test(path))) {
     return '暂不支持自动作答，需手动完成';
   }

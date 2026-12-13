@@ -13,11 +13,23 @@ export const Route = {
     const hit = location.pathname.match(/(?:^|\/)classrooms\/([^/]+)/);
     return hit ? hit[1] : '';
   },
+  /** Returns `true` when on a shixun homework detail route (`/shixun_homework/:id`). */
+  isShixunHomework(path = this.path()) {
+    return /\/shixun_homework\/\d+/.test(path);
+  },
+  /** Returns `true` when on a common text/attachment homework detail route (`/common_homework/:id`). */
+  isCommonHomework(path = this.path()) {
+    return /\/common_homework\/\d+/.test(path);
+  },
+  /** Returns `true` when on any pinned single-homework detail route (shixun or common). */
+  isHomeworkPage(path = this.path()) {
+    return this.isShixunHomework(path) || this.isCommonHomework(path);
+  },
   /** Returns `true` when the path points to an Educoder challenge stage page. */
   isTask(path = this.path()) { return /(?:^|\/)tasks\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path); },
   /** Extracts the homework identifier from the current route path or query parameters. */
   homeworkId() {
-    const hit = location.pathname.match(/\/shixun_homework\/(\d+)/);
+    const hit = location.pathname.match(/\/(?:shixun_homework|common_homework)\/(\d+)/);
     if (hit) return Number(hit[1]);
     if (this.isTask()) {
       const id = Number(this.keyOf().homeworkId);

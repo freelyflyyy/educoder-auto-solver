@@ -293,6 +293,22 @@ test('Runner handles 401 by requeueing & pausing, and supports retryFailed & rou
   await waitDone();
   assert.ok(store.state.logs.some(entry => entry.message === '✓ g-old　此前已通过'));
 
+  // submitted flag produces submitted settlement log for common homework
+  runner.reset();
+  store.setJobs([{ id: 2, name: '图文1', kind: 'common', total: 1, passed: 0, status: 'pending' }]);
+  store.setQueue([{ gameId: '', common: true, homeworkId: 2, title: '图文1' }]);
+  const submitRunner = createRunner({
+    store,
+    prefs: makePrefs(),
+    route: {},
+    scanner: {},
+    solver: makeMockSolver(async item => ({ status: 'passed', title: item.title, submitted: true })),
+  });
+  store.setPhase('paused');
+  await submitRunner.start();
+  await waitDone();
+  assert.ok(store.state.logs.some(entry => entry.message === '✓ 图文1　已提交'));
+
   // onRouteChange clears idle queue & triggers scan when panel open in work view
   runner.reset();
   store.setJobs([{ id: 2, name: 'Old', shixun: 's2', total: 1, passed: 0, status: 'pending' }]);

@@ -182,6 +182,16 @@ test('site helpers dynamically resolve API bases and detect public/intranet Educ
 
   resetApiBaseCache();
   await withGlobals({
+    location: { origin: 'http://10.20.30.40:8080', pathname: '/touge/classrooms/c1/common_homework/99', search: '' },
+    document: { cookie: '', title: '课程作业' },
+    performance: { getEntriesByType: () => [] },
+  }, () => {
+    assert.equal(resolveApiBase(), 'http://10.20.30.40:8080/touge/api');
+    assert.equal(isEducoderPage(), true);
+  });
+
+  resetApiBaseCache();
+  await withGlobals({
     location: { origin: 'http://10.20.30.40:8080', pathname: '/touge/tasks/c1/456/g7', search: '' },
     document: { cookie: '', title: 'Portal' },
     performance: { getEntriesByType: () => [] },

@@ -108,12 +108,17 @@ async function tryRepContentTier(ctx, { api, evaluator }) {
 }
 
 /** Tier 3: Deterministic stdin/stdout lookup table synthesized from full test sets. */
-async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluator }) {
+async function tryLookupTier(ctx, brief, getLookupPath, { answerSource, evaluator, prefs }) {
   const { log, signal } = ctx;
   const cases = brief.cases || [];
   const lookupPath = cases.length ? await getLookupPath() : '';
   const usable = cases.length && lookupPath ? answerSource.casesUsable(cases) : { ok: false, why: '' };
-  if (!usable.ok) return false;
+  if (!usable.ok) {
+    if (usable.why && prefs?.data?.devVerboseLog) {
+      log(`[DEV] 跳过用例查表：${usable.why}`, MSG_LEVEL.INFO);
+    }
+    return false;
+  }
 
   log('已获取评测用例，正在写入…', MSG_LEVEL.INFO);
   if (await submitSource(ctx, evaluator, {
@@ -219,17 +224,25 @@ export const codeStrategy = {
 
   /** Executes the solving cascade (checker -> reference -> repContent -> lookup -> AI) for a stage. */
   async solve(ctx, { deps }) {
-    const { key, model, signal } = ctx;
+    const { key, model, log, signal } = ctx;
     const { answerSource } = deps;
+    const dev = deps?.prefs?.data || {};
 
-    // Skip server-side Office/document/check-dir challenges early to save grading attempts.
-    const skipReason = unsolvableReason(model);
-    if (skipReason) {
-      return { status: 'skipped', title: model.title, reason: skipReason };
+    // Skip server-side Office/document/check-dir/no-code-channel challenges early to save grading attempts.
+    if (!dev.devIgnoreUnsolvable) {
+      const skipReason = unsolvableReason(model);
+      if (skipReason) {
+        return { status: 'skipped', title: model.title, reason: skipReason };
+      }
     }
 
     const brief = await answerSource.brief(key, model, signal);
     if (signal?.aborted) throw abortError();
+
+    if (dev.devForceAi) {
+      if (dev.devVerboseLog) log('[DEV] 强制跳过免 AI 捷径，直接调用 AI', MSG_LEVEL.INFO);
+      return solveWithAi(ctx, brief, deps);
+    }
 
     if (await tryCheckerTier(ctx, brief, deps)) {
       return { status: 'passed', title: model.title };
